@@ -255,6 +255,7 @@
       const res = await fetch('diagram.bpmn');
       if (!res.ok) throw new Error('BPMN-Datei nicht gefunden (' + res.status + ')');
       await viewer.importXML(await res.text());
+      darkenDiagram();
       viewer.get('canvas').zoom('fit-viewport', 'auto');
       overlay.classList.add('hidden');
       showStep(0);
@@ -262,6 +263,53 @@
       console.error(err);
       overlay.innerHTML = '<div class="msg2" style="color:#ff8585;text-align:center;line-height:1.5">Fehler beim Laden:<br>' + (err.message || err) + '</div>';
     }
+  }
+
+  /* Weiße Standard-Flächen dunkel einfärben; eigene Farben (lila/orange) erhalten */
+  function darkenDiagram() {
+    const registry = viewer.get('elementRegistry');
+    const canvas = viewer.get('canvas');
+    const WHITE = 'rgb(255, 255, 255)';
+    const DK = 'rgb(34, 36, 42)';      // bpmn-js Default für Stroke & Text
+    const BLACK = 'rgb(0, 0, 0)';
+    registry.forEach(el => {
+      let gfx; try { gfx = canvas.getGraphics(el); } catch(e) { return; }
+      if (!gfx) return;
+      const vis = gfx.querySelector('.djs-visual');
+      if (!vis) return;
+
+      // Externe Labels (Sequenzfluss-Beschriftungen, Event-/Gateway-Namen)
+      if (el.type === 'label') {
+        vis.querySelectorAll('text').forEach(t => {
+          const f = getComputedStyle(t).fill;
+          if (f === DK || f === BLACK) t.style.fill = '#cfd3da';
+        });
+        return;
+      }
+
+      const isContainer = /Participant|Lane|Collaboration|SubProcess/.test(el.type);
+      const isConn = /SequenceFlow|MessageFlow|Association/.test(el.type);
+
+      if (isConn) {
+        vis.querySelectorAll('path, polyline').forEach(p => {
+          const cs = getComputedStyle(p);
+          if (cs.stroke === DK) p.style.stroke = '#6b7178';
+          if (cs.fill === DK) p.style.fill = '#6b7178';
+        });
+        return;
+      }
+
+      let recolored = false;
+      vis.querySelectorAll('rect, circle, polygon, path').forEach(sh => {
+        const cs = getComputedStyle(sh);
+        if (cs.fill === WHITE) { sh.style.fill = isContainer ? '#141519' : '#1f2127'; recolored = true; }
+        if (cs.stroke === DK) sh.style.stroke = '#565b62';
+      });
+      // Text nur aufhellen, wenn die Fläche eine weiße Standardfläche war
+      if (recolored) vis.querySelectorAll('text').forEach(t => {
+        if (getComputedStyle(t).fill === DK) t.style.fill = '#e6e8ee';
+      });
+    });
   }
 
   function clearHighlight() {
