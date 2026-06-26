@@ -1,60 +1,44 @@
 # 🔄 Neurakey Workflow-Automation
 
-Vollständiger BPMN 2.0 Workflow für Lead-Generierung und Order-Fulfillment-Automation.
+Interaktiver BPMN 2.0 Viewer für den kompletten Lead-Gen- und Order-Fulfillment-Prozess.
 
-## 📊 Workflow-Übersicht
+## 🌐 Live
 
-Dieses Diagramm zeigt den kompletten Automatisierungs-Fluss:
+**Viewer:** https://marvineitzen-source.github.io/neurakey-workflow/
 
-- **Email Agent (Anfrage)** — Eingehende Emails kategorisieren und weiterleiten
-- **Beratung Email Agent** — Beratungsanfragen in HubSpot-Deals konvertieren  
-- **Order Automation (Phase 1)** — Bestellungen aus Emails/PDFs extrahieren
-- **JTL Fulfillment (Phase 2)** — Bestellungen in JTL einpflegen und versenden
+Vollständig interaktiv:
+- **Zoom** per Scrollrad oder +/− Buttons
+- **Verschieben** per Drag (Maus gedrückt halten)
+- **Alles anzeigen** per ⤢ Button (Fit-to-Viewport)
+- Volle Auflösung, kein Bild — echtes vektorbasiertes BPMN-Rendering
+
+## 📊 Enthaltene Workflows
+
+- **Email Agent (Anfrage)** — Inbound-Routing, Kategorisierung, Auto-Antwort
+- **Beratung Email Agent** — Beratungs-/Vertriebsanfragen → HubSpot-Deals
+- **Order Automation (Phase 1)** — Bestellungen aus Email/PDF extrahieren
+- **JTL Fulfillment (Phase 2)** — Outbound anlegen, Versand triggern
 
 ## 🔧 Integrierte Systeme
 
-- **Email:** Outlook
-- **CRM:** HubSpot
-- **Database:** Airtable
-- **Fulfillment:** JTL FFN
-- **Logging:** Google Sheets
-- **Notifications:** Telegram
-- **AI:** OpenAI (GPT-4o)
-- **Graph API:** Microsoft Graph
+Outlook · HubSpot · Airtable · JTL FFN · Google Sheets · Telegram · OpenAI (GPT-4o) · Microsoft Graph
 
-## 🌐 Live-View
+## 🛠️ Technik
 
-Öffne `index.html` im Browser oder besuche die GitHub Pages URL.
+- Statische Single-Page-App
+- [bpmn-js](https://bpmn.io) (NavigatedViewer) zum Rendern
+- BPMN 2.0 XML in `diagram.bpmn`
+- Gehostet auf GitHub Pages
 
 ### Lokal testen
 ```bash
-# Mit Python
 python3 -m http.server 8000
-
-# Mit Node.js
-npx serve .
-
-# Mit Live Server (VS Code)
-# Extension installieren → "Go Live" Button
+# → http://localhost:8000
 ```
 
-Dann unter `http://localhost:8000` aufrufen.
-
-## 📝 Anpassungen
-
-Das Workflow-Diagramm basiert auf BPMN 2.0 und wird mit bpmn.io dargestellt.
-
-Für Änderungen:
-1. Original-Datei in Business Atlas öffnen
-2. Als BPMN-XML exportieren
-3. In ein BPMN-Editor-Tool importieren
-4. Änderungen speichern
-5. Neu rendern
-
-## 📞 Support
-
-Bei Fragen zum Workflow-Diagramm → Marvin Eitzen (marvin.eitzen@neurakey.de)
+### Diagramm aktualisieren
+Neue `diagram.bpmn` einspielen und committen — der Viewer lädt sie automatisch.
 
 ---
 
-**© 2026 Neurakey**
+**© 2026 Neurakey** · marvin.eitzen@neurakey.de
