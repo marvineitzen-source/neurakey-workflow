@@ -7,146 +7,185 @@
   <title>Neurakey · Auftragsautomatisierung</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
 
   <style>
-    :root {
-      --black:#131414; --surface:#181919; --elevated:#1d1e1e; --elevated2:#222424;
-      --blue:#2273ee; --blue-light:#039bff; --white:#f4f5f9; --gray:#90959b; --border:#2a2d2d;
+    :root{
+      --bg:#0E0F0F; --surface:#161717; --surface2:#1C1D1D; --elevated:#1d1e1e;
+      --ink:#F4F5F9; --ink-dim:#9AA0A6; --muted:#747980;
+      --line:rgba(244,245,249,.08); --line-2:rgba(244,245,249,.14);
+      --blue:#2273EE; --blue-bright:#3898EC; --violet:#6E8BFF;
+      --cyan:#2BB8D6; --amber:#E8B84B; --green:#3FB97A;
+      --r:16px;
     }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    html, body {
-      height:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
-      background:var(--black); color:var(--white); overflow:hidden;
-    }
-    #app { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--ink);font-family:Mulish,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+    #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 
-    /* ---------- Header ---------- */
-    header { display:flex; align-items:center; justify-content:space-between; gap:16px;
-      padding:13px 22px; background:var(--surface); border-bottom:1px solid var(--border); z-index:10; flex-shrink:0; }
-    .brand { display:flex; align-items:center; gap:13px; min-width:0; }
-    .brand .logo { width:40px; height:40px; border-radius:11px; flex-shrink:0;
-      background:linear-gradient(135deg,var(--blue) 0%,var(--blue-light) 100%);
-      display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(34,115,238,.35); }
-    .brand .logo svg { width:26px; height:26px; display:block; }
-    .brand .titles { line-height:1.3; min-width:0; }
-    .brand .titles .name { font-size:16px; font-weight:600; color:var(--white); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .brand .titles .sub { font-size:12px; color:var(--gray); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    /* ---------- header ---------- */
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 24px;background:var(--surface);border-bottom:1px solid var(--line);z-index:10;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:13px;min-width:0}
+    .brand .logo{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,var(--blue) 0%,var(--violet) 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(34,115,238,.4)}
+    .brand .logo svg{width:27px;height:27px;display:block}
+    .brand .titles{line-height:1.3;min-width:0}
+    .brand .titles .name{font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand .titles .sub{font-size:12px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    /* view switcher */
-    .viewswitch { display:flex; background:var(--elevated); border:1px solid var(--border); border-radius:10px; padding:3px; gap:3px; }
-    .viewswitch button { padding:7px 14px; border:none; background:none; color:var(--gray); font-size:13px; font-weight:600; cursor:pointer; border-radius:7px; white-space:nowrap; transition:.15s; }
-    .viewswitch button.active { background:var(--blue); color:#fff; }
-    .viewswitch button:hover:not(.active) { color:var(--white); }
+    .viewswitch{display:flex;background:var(--surface2);border:1px solid var(--line-2);border-radius:11px;padding:3px;gap:3px}
+    .viewswitch button{padding:8px 16px;border:none;background:none;color:var(--ink-dim);font-family:Mulish;font-size:13px;font-weight:700;cursor:pointer;border-radius:8px;white-space:nowrap;transition:.2s}
+    .viewswitch button.active{background:var(--blue);color:#fff;box-shadow:0 2px 10px rgba(34,115,238,.4)}
+    .viewswitch button:hover:not(.active){color:var(--ink)}
 
-    .header-right { font-size:12px; color:var(--gray); display:flex; align-items:center; gap:9px; }
-    .badge { padding:4px 11px; border-radius:999px; background:rgba(244,245,249,.04); border:1px solid var(--border); font-size:11px; color:var(--gray); white-space:nowrap; }
-    .badge.brand-badge { color:var(--white); border-color:rgba(34,115,238,.4); background:rgba(34,115,238,.08); }
+    .header-right{display:flex;align-items:center;gap:9px}
+    .badge{padding:4px 11px;border-radius:999px;background:rgba(244,245,249,.04);border:1px solid var(--line-2);font-size:11px;color:var(--ink-dim);white-space:nowrap}
+    .badge.brand-badge{color:var(--ink);border-color:rgba(34,115,238,.4);background:rgba(34,115,238,.08)}
+    @media (max-width:980px){.brand .titles .sub{display:none}.viewswitch button{padding:8px 11px}.header-right .badge:not(.brand-badge){display:none}}
 
-    /* ---------- Body split ---------- */
-    .body { flex:1; display:flex; min-height:0; }
-    #canvasWrap { flex:1; position:relative; min-width:0;
-      background-color:#0e0f0f;
-      background-image:radial-gradient(circle at 1px 1px, rgba(244,245,249,.045) 1px, transparent 0);
-      background-size:24px 24px; }
+    /* ---------- body ---------- */
+    .body{flex:1;display:flex;min-height:0}
+    #stageWrap{flex:1;position:relative;min-width:0;overflow:hidden}
 
-    .view { position:absolute; inset:0; }
-    .view.hidden { visibility:hidden; pointer-events:none; }
+    .view{position:absolute;inset:0}
+    .view.hidden{visibility:hidden;pointer-events:none}
 
-    /* bpmn highlight */
-    .nk-hl .djs-visual > :nth-child(1) { stroke:var(--blue) !important; stroke-width:3px !important; }
-    .nk-hl .djs-visual > rect { fill:rgba(34,115,238,.20) !important; }
-    .nk-hl.djs-shape { filter:drop-shadow(0 0 6px rgba(34,115,238,.85)); }
+    /* shared stage glow background */
+    .stage-bg{position:absolute;inset:0;
+      background:
+        radial-gradient(900px 520px at 20% -10%, rgba(34,115,238,.16), transparent 60%),
+        radial-gradient(820px 640px at 98% 114%, rgba(110,139,255,.14), transparent 60%),
+        radial-gradient(circle at center, rgba(244,245,249,.05) 1px, transparent 1.5px);
+      background-size:auto,auto,26px 26px;}
+
+    /* ---------- BPMN view ---------- */
+    #canvas{position:absolute;inset:0}
+    .nk-hl .djs-visual > :nth-child(1){stroke:var(--blue)!important;stroke-width:3px!important}
+    .nk-hl .djs-visual > rect{fill:rgba(34,115,238,.22)!important}
+    .nk-hl.djs-shape{filter:drop-shadow(0 0 8px rgba(34,115,238,.9))}
 
     /* ---------- Simple overview ---------- */
-    #simpleWrap { overflow:hidden; cursor:grab; }
-    #simpleWrap.grabbing { cursor:grabbing; }
-    #simpleSvg { width:100%; height:100%; display:block; user-select:none; }
-    .sedge { fill:none; stroke:#3a3f47; stroke-width:2; }
-    .snode-bg { fill:#1c1d22; stroke:#383d45; stroke-width:1.5; transition:stroke .12s, filter .12s; }
-    .snode:hover .snode-bg { stroke:#6b7178; }
-    .snode { cursor:pointer; }
-    .snode-accent { }
-    .snode-text { fill:#e6e8ee; font-size:12.5px; font-weight:500; pointer-events:none; }
-    .snode.sel .snode-bg { stroke:var(--blue); stroke-width:2.5; filter:drop-shadow(0 0 7px rgba(34,115,238,.8)); }
-    .sdot { } /* decision dot */
+    #simpleWrap{cursor:grab}
+    #simpleWrap.grabbing{cursor:grabbing}
+    #edgeSvg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+    #nodeLayer{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+    #edgeLayer{}
+    .glide{transition:transform .6s cubic-bezier(.4,0,.15,1)}
 
-    .legend { position:absolute; left:18px; bottom:18px; z-index:15; background:rgba(24,25,25,.92);
-      border:1px solid var(--border); border-radius:10px; padding:11px 13px; font-size:11.5px; color:var(--gray); backdrop-filter:blur(4px); }
-    .legend .row { display:flex; align-items:center; gap:8px; margin:3px 0; }
-    .legend .sw { width:12px; height:12px; border-radius:3px; flex-shrink:0; }
-    .legend .sw.dot { border-radius:50%; }
+    .edge{fill:none;stroke:rgba(244,245,249,.12);stroke-width:2;transition:stroke .3s,stroke-width .3s}
+    .edge.visited{stroke:rgba(110,139,255,.5);stroke-width:2.5}
+    .edge.flow{stroke:var(--blue-bright);stroke-width:3;stroke-dasharray:9 9;animation:dash 1s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-18}}
 
-    /* ---------- Controls ---------- */
-    .controls { position:absolute; bottom:24px; right:24px; display:flex; flex-direction:column; gap:9px; z-index:20; }
-    .controls button { width:46px; height:46px; border-radius:12px; border:1px solid var(--border);
-      background:var(--elevated); color:var(--white); font-size:20px; cursor:pointer;
-      display:flex; align-items:center; justify-content:center; transition:background .15s,border-color .15s,transform .05s; box-shadow:0 3px 12px rgba(0,0,0,.45); }
-    .controls button:hover { background:#262828; border-color:var(--blue); }
-    .controls button:active { transform:scale(.93); }
+    .node{position:absolute;width:216px;pointer-events:auto;cursor:pointer;
+      background:linear-gradient(180deg,var(--surface2),var(--surface));
+      border:1px solid var(--line-2);border-radius:var(--r);padding:11px 13px 12px 16px;
+      box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:.55;
+      transition:transform .3s cubic-bezier(.34,1.3,.5,1),box-shadow .3s,border-color .3s,opacity .4s}
+    .node::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3.5px;border-radius:3px;background:var(--accent,var(--muted));opacity:.9}
+    .node .ref{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);margin-bottom:5px}
+    .node .ttl{font-size:13.5px;font-weight:700;line-height:1.25;letter-spacing:-.005em}
+    .node .dec-dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(232,184,75,.16)}
+    .node:hover{opacity:1;border-color:color-mix(in srgb,var(--accent) 55%,var(--line-2))}
+    .node.visited{opacity:.92;border-color:color-mix(in srgb,var(--accent) 38%,var(--line-2))}
+    .node.active{opacity:1;transform:scale(1.05);border-color:color-mix(in srgb,var(--accent) 70%,transparent);
+      box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent),0 0 32px color-mix(in srgb,var(--accent) 45%,transparent),0 14px 34px rgba(0,0,0,.5)}
+    .node.active.dec{box-shadow:0 0 0 1px rgba(232,184,75,.6),0 0 30px rgba(232,184,75,.42),0 14px 34px rgba(0,0,0,.5)}
 
-    /* ---------- Side panel ---------- */
-    .panel { width:390px; flex-shrink:0; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; min-height:0; }
-    .tabs { display:flex; border-bottom:1px solid var(--border); flex-shrink:0; }
-    .tabs button { flex:1; padding:14px 8px; background:none; border:none; color:var(--gray); font-size:13.5px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; transition:.15s; }
-    .tabs button.active { color:var(--white); border-bottom-color:var(--blue); background:rgba(34,115,238,.05); }
-    .tabs button:hover:not(.active) { color:var(--white); }
-    .tabpane { flex:1; min-height:0; display:none; flex-direction:column; }
-    .tabpane.active { display:flex; }
+    .hint{position:absolute;left:18px;top:14px;font-size:11px;color:var(--muted);z-index:3;pointer-events:none}
+    .legend{position:absolute;left:18px;bottom:18px;z-index:6;background:rgba(22,23,23,.9);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:11.5px;color:var(--ink-dim);backdrop-filter:blur(6px)}
+    .legend .row{display:flex;align-items:center;gap:8px;margin:4px 0}
+    .legend .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+    .legend .sw.dot{border-radius:50%;background:transparent;border:2px solid var(--amber);box-shadow:0 0 8px rgba(232,184,75,.5)}
 
-    .tour-body { flex:1; overflow-y:auto; padding:22px; }
-    .tour-cat { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; color:var(--blue); background:rgba(34,115,238,.1); padding:4px 10px; border-radius:999px; margin-bottom:14px; }
-    .tour-step-no { font-size:12px; color:var(--gray); margin-bottom:6px; }
-    .tour-title { font-size:20px; font-weight:600; line-height:1.3; margin-bottom:14px; }
-    .tour-ref { font-size:12px; color:var(--gray); margin-bottom:16px; padding:7px 11px; background:var(--elevated); border:1px solid var(--border); border-radius:8px; display:inline-block; }
-    .tour-text { font-size:15px; line-height:1.65; color:#d6d9e0; }
-    .tour-nav { flex-shrink:0; display:flex; gap:10px; padding:16px 22px; border-top:1px solid var(--border); align-items:center; }
-    .tour-nav .progress { flex:1; font-size:12px; color:var(--gray); }
-    .tour-nav button { padding:9px 16px; border-radius:9px; border:1px solid var(--border); background:var(--elevated); color:var(--white); font-size:13px; font-weight:600; cursor:pointer; transition:.15s; }
-    .tour-nav button:hover:not(:disabled) { border-color:var(--blue); background:#262828; }
-    .tour-nav button:disabled { opacity:.4; cursor:default; }
-    .tour-nav button.primary { background:var(--blue); border-color:var(--blue); }
-    .tour-nav button.primary:hover { background:#1b63d4; }
+    /* ---------- controls ---------- */
+    .controls{position:absolute;bottom:22px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:20}
+    .controls button{width:42px;height:42px;border-radius:11px;border:1px solid var(--line-2);background:rgba(22,23,23,.85);color:var(--ink);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;backdrop-filter:blur(6px)}
+    .controls button:hover{background:var(--surface2);border-color:var(--blue)}
+    .controls button:active{transform:scale(.93)}
 
-    .chat-intro { padding:18px 22px; border-bottom:1px solid var(--border); flex-shrink:0; }
-    .chat-intro .h { font-size:14px; font-weight:600; margin-bottom:6px; }
-    .chat-intro .p { font-size:12.5px; color:var(--gray); line-height:1.5; }
-    .suggestions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
-    .suggestions button { font-size:12px; color:var(--white); background:var(--elevated); border:1px solid var(--border); border-radius:999px; padding:6px 12px; cursor:pointer; transition:.15s; text-align:left; }
-    .suggestions button:hover { border-color:var(--blue); background:#262828; }
-    .msgs { flex:1; overflow-y:auto; padding:18px 22px; display:flex; flex-direction:column; gap:14px; }
-    .msg { display:flex; flex-direction:column; gap:8px; max-width:100%; }
-    .msg .bub { font-size:14px; line-height:1.6; padding:12px 15px; border-radius:14px; }
-    .msg.user { align-items:flex-end; }
-    .msg.user .bub { background:var(--blue); color:#fff; border-bottom-right-radius:4px; max-width:85%; }
-    .msg.bot .bub { background:var(--elevated); border:1px solid var(--border); color:#d6d9e0; border-bottom-left-radius:4px; }
-    .chip-go { align-self:flex-start; font-size:12px; font-weight:600; color:var(--white); background:rgba(34,115,238,.12); border:1px solid rgba(34,115,238,.4); border-radius:8px; padding:7px 12px; cursor:pointer; transition:.15s; text-align:left; }
-    .chip-go:hover { background:rgba(34,115,238,.22); }
-    .chat-input { flex-shrink:0; padding:14px 16px; border-top:1px solid var(--border); display:flex; gap:10px; }
-    .chat-input input { flex:1; background:var(--elevated); border:1px solid var(--border); border-radius:10px; padding:11px 14px; color:var(--white); font-size:14px; outline:none; }
-    .chat-input input:focus { border-color:var(--blue); }
-    .chat-input button { width:44px; border-radius:10px; border:none; background:var(--blue); color:#fff; font-size:18px; cursor:pointer; }
-    .chat-input button:hover { background:#1b63d4; }
+    /* ---------- side panel ---------- */
+    .panel{width:390px;flex-shrink:0;border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(28,29,29,.6),rgba(14,15,15,.25));backdrop-filter:blur(10px);display:flex;flex-direction:column;min-height:0;position:relative;z-index:4}
+    .tabs{display:flex;border-bottom:1px solid var(--line);flex-shrink:0;padding:0 8px}
+    .tabs button{flex:1;padding:15px 8px;background:none;border:none;color:var(--ink-dim);font-family:Mulish;font-size:13.5px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .tabs button.active{color:var(--ink);border-bottom-color:var(--blue)}
+    .tabs button:hover:not(.active){color:var(--ink)}
+    .tabpane{flex:1;min-height:0;display:none;flex-direction:column}
+    .tabpane.active{display:flex}
 
-    .overlay { position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; background:var(--black); }
-    .overlay.hidden { display:none; }
-    .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    .overlay .msg2 { color:var(--gray); font-size:14px; }
-    .bjs-powered-by { opacity:.25; }
+    /* tour */
+    .tour-body{flex:1;overflow-y:auto;padding:24px}
+    .tour-cat{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--bg);background:var(--accent2,var(--blue));padding:4px 11px;border-radius:999px;margin-bottom:16px}
+    .tour-step-no{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-dim);margin-bottom:8px}
+    .tour-title{font-size:22px;font-weight:800;line-height:1.18;letter-spacing:-.01em;margin-bottom:16px}
+    .tour-text{font-size:14.5px;line-height:1.62;color:#D7DADF}
+    .tour-ref{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);padding-top:13px;border-top:1px solid var(--line)}
+    .tour-ctrl{flex-shrink:0;border-top:1px solid var(--line);padding:15px 24px 17px;background:rgba(14,15,15,.4)}
+    .prog{height:4px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+    .prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue-bright));border-radius:3px;transition:width .5s cubic-bezier(.4,0,.15,1)}
+    .tour-row{display:flex;align-items:center;gap:9px}
+    .tour-count{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);min-width:58px}
+    .spacer{flex:1}
+    .btn{font-family:Mulish;font-weight:700;font-size:13px;color:var(--ink);background:var(--surface2);border:1px solid var(--line-2);border-radius:10px;padding:9px 15px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,transform .1s}
+    .btn:hover:not(:disabled){background:#242525;border-color:var(--blue)}
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.35;cursor:not-allowed}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.primary:hover{background:var(--blue-bright);border-color:var(--blue-bright)}
 
-    footer { flex-shrink:0; padding:8px 22px; background:var(--surface); border-top:1px solid var(--border); font-size:11px; color:var(--gray); text-align:center; }
+    /* assistant */
+    .chat-head{display:flex;align-items:center;gap:13px;padding:17px 22px;border-bottom:1px solid var(--line);flex-shrink:0}
+    .bot-ava{width:42px;height:42px;border-radius:50%;position:relative;display:grid;place-items:center;flex-shrink:0;background:radial-gradient(circle,rgba(34,115,238,.25),transparent 70%)}
+    .bot-ava::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0%,var(--blue) 45%,transparent 72%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:ringspin 4.5s linear infinite}
+    .bot-ava img{width:23px;height:23px;position:relative;z-index:1;animation:botpulse 3.4s ease-in-out infinite}
+    .bot-ava.think img{animation:botspin 1s linear infinite}
+    .bot-ava.think::before{animation:ringspin 1.1s linear infinite}
+    @keyframes ringspin{to{transform:rotate(360deg)}}
+    @keyframes botpulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}
+    @keyframes botspin{to{transform:rotate(360deg)}}
+    .bot-name{font-weight:800;font-size:14px}
+    .bot-sub{font-size:11.5px;color:var(--ink-dim)}
+    .suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:14px 18px 4px;flex-shrink:0}
+    .suggestions button{font-size:12px;color:var(--ink);background:var(--surface2);border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s;text-align:left;font-family:Mulish}
+    .suggestions button:hover{border-color:var(--blue);background:#242525}
+    .msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+    .msg{display:flex;flex-direction:column;max-width:92%}
+    .msg.user{align-self:flex-end;align-items:flex-end}
+    .msg.bot{align-self:flex-start}
+    .bub{padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;animation:bubin .3s ease}
+    @keyframes bubin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .msg.bot .bub{background:var(--surface2);border:1px solid var(--line-2);border-bottom-left-radius:5px;color:#E7EAEF}
+    .msg.user .bub{background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+    .bub.typing{letter-spacing:3px;color:var(--ink-dim);animation:blink 1.2s ease-in-out infinite}
+    @keyframes blink{50%{opacity:.35}}
+    .chip-go{margin-top:8px;align-self:flex-start;background:rgba(34,115,238,.12);border:1px solid rgba(34,115,238,.4);color:var(--blue-bright);font-family:Mulish;font-weight:700;font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;transition:.2s;text-align:left}
+    .chip-go:hover{background:rgba(34,115,238,.22)}
+    .chat-input{display:flex;gap:9px;padding:13px 15px;border-top:1px solid var(--line);flex-shrink:0}
+    .chat-input input{flex:1;background:var(--surface2);border:1px solid var(--line-2);border-radius:11px;color:var(--ink);font-family:Mulish;font-size:13.5px;padding:11px 14px;outline:none}
+    .chat-input input:focus{border-color:var(--blue)}
+    .chat-input .send{flex-shrink:0;width:42px;border-radius:11px;background:var(--blue);border:none;color:#fff;cursor:pointer;font-size:17px;transition:.2s}
+    .chat-input .send:hover{background:var(--blue-bright)}
 
-    @media (max-width:880px) {
-      .panel { position:fixed; right:0; top:0; bottom:0; z-index:50; box-shadow:-8px 0 30px rgba(0,0,0,.5); transform:translateX(100%); transition:transform .25s; }
-      .panel.open { transform:translateX(0); }
-      .panel-toggle { display:flex !important; }
-      .brand .titles .sub { display:none; }
-      .viewswitch button { padding:7px 10px; font-size:12px; }
+    /* overlay */
+    .overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:var(--bg)}
+    .overlay.hidden{display:none}
+    .spinner{width:40px;height:40px;border:3px solid var(--line-2);border-top-color:var(--blue);border-radius:50%;animation:ringspin .8s linear infinite}
+    .overlay .msg2{color:var(--ink-dim);font-size:14px}
+    .bjs-powered-by{opacity:.25}
+    footer{flex-shrink:0;padding:8px 22px;background:var(--surface);border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
+
+    @media (max-width:880px){
+      .panel{position:fixed;right:0;top:0;bottom:0;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.55);transform:translateX(100%);transition:transform .25s}
+      .panel.open{transform:translateX(0)}
+      .panel-toggle{display:flex!important}
     }
-    .panel-toggle { display:none; position:absolute; top:14px; right:14px; z-index:40; align-items:center; gap:7px; padding:9px 14px; border-radius:10px; cursor:pointer; background:var(--blue); color:#fff; border:none; font-size:13px; font-weight:600; box-shadow:0 3px 12px rgba(0,0,0,.4); }
+    .panel-toggle{display:none;position:absolute;top:14px;right:14px;z-index:40;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;cursor:pointer;background:var(--blue);color:#fff;border:none;font-size:13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+    @media (prefers-reduced-motion:reduce){.glide,.node{transition:none!important}.edge.flow{animation:none}.bot-ava img,.bot-ava::before{animation:none}}
   </style>
 </head>
 <body>
@@ -154,21 +193,17 @@
     <header>
       <div class="brand">
         <div class="logo">
-          <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
-            <path fill="#fff" d="M430.4042553191,173.6387023049v55.5520416954c0,15.2160416606-12.4117925642,27.6278342248-27.6544147849,27.6278342248h-55.5520416954c-15.3795121055,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v44.4214321305c0,13.7182270959-11.159848181,24.8501656887-24.8501656886,24.8501656887h-47.2243521988c-13.7182270959,0-24.8780752768-11.1319385928-24.8780752768-24.8501656887v-44.4214321305c0-15.4060926657-12.5207728609-27.9255364986-27.8989559384-27.9255364986h-27.7899756418c-15.3781830775,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v27.7633950815c0,7.5661564481-6.178651208,13.744807656-13.744807656,13.744807656h-41.6730022106c-7.5927370082,0-13.744807656-6.178651208-13.744807656-13.744807656v-41.6716731825c0-7.566156448,6.1520706478-13.746136684,13.744807656-13.746136684h27.7633950816c15.4060926656,0,27.9268655265-12.5194438329,27.9268655265-27.8989559384v-36.1176651382c0-10.642856286,8.6546303864-19.2988157003,19.2974866723-19.2988157003h44.4480126907c10.6415272579,0,19.2974866723,8.6559594144,19.2974866723,19.2988157003v36.1176651382c0,15.3795121055,12.5207728609,27.8989559384,27.9268655266,27.8989559384h41.6437635944c15.4060926657,0,27.9255364985-12.5194438329,27.9255364985-27.8989559384v-55.5520416954c0-15.2426222207,12.4117925643-27.6544147849,27.6278342248-27.6544147849h55.5520416954c15.2426222207,0,27.6544147849,12.4117925642,27.6544147849,27.6544147849Z"/>
-          </svg>
+          <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M430.4042553191,173.6387023049v55.5520416954c0,15.2160416606-12.4117925642,27.6278342248-27.6544147849,27.6278342248h-55.5520416954c-15.3795121055,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v44.4214321305c0,13.7182270959-11.159848181,24.8501656887-24.8501656886,24.8501656887h-47.2243521988c-13.7182270959,0-24.8780752768-11.1319385928-24.8780752768-24.8501656887v-44.4214321305c0-15.4060926657-12.5207728609-27.9255364986-27.8989559384-27.9255364986h-27.7899756418c-15.3781830775,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v27.7633950815c0,7.5661564481-6.178651208,13.744807656-13.744807656,13.744807656h-41.6730022106c-7.5927370082,0-13.744807656-6.178651208-13.744807656-13.744807656v-41.6716731825c0-7.566156448,6.1520706478-13.746136684,13.744807656-13.746136684h27.7633950816c15.4060926656,0,27.9268655265-12.5194438329,27.9268655265-27.8989559384v-36.1176651382c0-10.642856286,8.6546303864-19.2988157003,19.2974866723-19.2988157003h44.4480126907c10.6415272579,0,19.2974866723,8.6559594144,19.2974866723,19.2988157003v36.1176651382c0,15.3795121055,12.5207728609,27.8989559384,27.9268655266,27.8989559384h41.6437635944c15.4060926657,0,27.9255364985-12.5194438329,27.9255364985-27.8989559384v-55.5520416954c0-15.2426222207,12.4117925643-27.6544147849,27.6278342248-27.6544147849h55.5520416954c15.2426222207,0,27.6544147849,12.4117925642,27.6544147849,27.6544147849Z"/></svg>
         </div>
         <div class="titles">
           <div class="name">Auftragsautomatisierung</div>
-          <div class="sub">BPMN 2.0 · Prozess-Übersicht & Assistent</div>
+          <div class="sub">Von der E-Mail bis zur Versandbestätigung</div>
         </div>
       </div>
-
       <div class="viewswitch">
         <button id="vSimple" class="active">Übersicht</button>
         <button id="vBpmn">Detail (BPMN)</button>
       </div>
-
       <div class="header-right">
         <span class="badge">Read-only</span>
         <span class="badge brand-badge">neurakey</span>
@@ -176,25 +211,28 @@
     </header>
 
     <div class="body">
-      <div id="canvasWrap">
+      <div id="stageWrap">
         <!-- Übersicht -->
         <div class="view" id="simpleWrap">
-          <svg id="simpleSvg"><g id="simpleVp"></g></svg>
+          <div class="stage-bg"></div>
+          <svg id="edgeSvg"><g id="edgeLayer"></g></svg>
+          <div id="nodeLayer"></div>
+          <div class="hint">↔ ziehen · Mausrad zoomen · Knoten anklicken</div>
           <div class="legend" id="legend"></div>
         </div>
         <!-- Detail BPMN -->
-        <div class="view hidden" id="canvas"></div>
+        <div class="view hidden" id="canvasView">
+          <div class="stage-bg"></div>
+          <div id="canvas"></div>
+        </div>
 
         <button class="panel-toggle" id="panelToggle">☰ Erklärung</button>
         <div class="controls">
-          <button id="zoomIn"  title="Vergrößern">+</button>
+          <button id="zoomIn" title="Vergrößern">+</button>
           <button id="zoomOut" title="Verkleinern">−</button>
           <button id="zoomFit" title="Alles anzeigen">⤢</button>
         </div>
-        <div class="overlay" id="overlay">
-          <div class="spinner"></div>
-          <div class="msg2">Diagramm wird geladen…</div>
-        </div>
+        <div class="overlay" id="overlay"><div class="spinner"></div><div class="msg2">Diagramm wird geladen…</div></div>
       </div>
 
       <aside class="panel" id="panel">
@@ -206,327 +244,232 @@
         <div class="tabpane active" id="paneTour">
           <div class="tour-body">
             <span class="tour-cat" id="tourCat">Eingang</span>
-            <div class="tour-step-no" id="tourStepNo">Schritt 01 / 20</div>
+            <div class="tour-step-no" id="tourStepNo">SCHRITT 01 / 20</div>
             <div class="tour-title" id="tourTitle">…</div>
-            <div class="tour-ref" id="tourRef">…</div>
             <div class="tour-text" id="tourText">…</div>
+            <div class="tour-ref" id="tourRef">…</div>
           </div>
-          <div class="tour-nav">
-            <button id="tourPrev">← Zurück</button>
-            <span class="progress" id="tourProgress"></span>
-            <button id="tourNext" class="primary">Weiter →</button>
+          <div class="tour-ctrl">
+            <div class="prog"><i id="progBar"></i></div>
+            <div class="tour-row">
+              <button class="btn" id="tourPrev">← Zurück</button>
+              <button class="btn" id="tourPlay">▶ Abspielen</button>
+              <span class="spacer"></span>
+              <span class="tour-count" id="tourCount">01 / 20</span>
+              <button class="btn primary" id="tourNext">Weiter →</button>
+            </div>
           </div>
         </div>
 
         <div class="tabpane" id="paneChat">
-          <div class="chat-intro">
-            <div class="h">neurakey · Assistent</div>
-            <div class="p">Ich erkläre den Auftragsablauf. Stell mir eine Frage – ich zeige die passende Stelle im Diagramm.</div>
-            <div class="suggestions" id="suggestions"></div>
+          <div class="chat-head">
+            <div class="bot-ava" id="botAva"><img src="logo-white.svg" alt="neurakey"></div>
+            <div><div class="bot-name">neurakey · Assistent</div><div class="bot-sub">Fragen zum Ablauf</div></div>
           </div>
+          <div class="suggestions" id="suggestions"></div>
           <div class="msgs" id="msgs"></div>
           <div class="chat-input">
             <input id="cin" type="text" placeholder="Frage zum Ablauf…" autocomplete="off" />
-            <button id="csend" title="Senden">➤</button>
+            <button class="send" id="csend" title="Senden">➤</button>
           </div>
         </div>
       </aside>
     </div>
 
-    <footer>© 2026 neurakey · Interaktives Workflow-Diagramm · Zoom mit Scrollrad, Verschieben per Drag</footer>
+    <footer>© 2026 neurakey · Interaktives Workflow-Diagramm</footer>
   </div>
 
   <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.development.js"></script>
   <script src="kb.js"></script>
   <script>
-  /* ===================== State ===================== */
-  let currentView = 'simple';     // 'simple' | 'bpmn'
-  let lastFocusKey = null;
-  let bpmnReady = false;
+  let currentView='simple', lastFocusKey=null, bpmnReady=false;
+  const overlay=document.getElementById('overlay');
 
-  const overlay = document.getElementById('overlay');
-
-  /* ===================== BPMN viewer ===================== */
-  const viewer = new BpmnJS({ container:'#canvas' });
-  let marked = [];
-
-  function darkenDiagram() {
-    const registry = viewer.get('elementRegistry');
-    const canvas = viewer.get('canvas');
-    const WHITE = 'rgb(255, 255, 255)', DK = 'rgb(34, 36, 42)', BLACK = 'rgb(0, 0, 0)';
-    registry.forEach(el => {
-      let gfx; try { gfx = canvas.getGraphics(el); } catch(e){ return; }
-      if (!gfx) return;
-      const vis = gfx.querySelector('.djs-visual');
-      if (!vis) return;
-      if (el.type === 'label') {
-        vis.querySelectorAll('text').forEach(t => { const f=getComputedStyle(t).fill; if (f===DK||f===BLACK) t.style.fill='#cfd3da'; });
-        return;
-      }
-      const isContainer = /Participant|Lane|Collaboration|SubProcess/.test(el.type);
-      const isConn = /SequenceFlow|MessageFlow|Association/.test(el.type);
-      if (isConn) {
-        vis.querySelectorAll('path, polyline').forEach(p => { const cs=getComputedStyle(p); if (cs.stroke===DK) p.style.stroke='#6b7178'; if (cs.fill===DK) p.style.fill='#6b7178'; });
-        return;
-      }
-      let recolored = false;
-      vis.querySelectorAll('rect, circle, polygon, path').forEach(sh => {
-        const cs = getComputedStyle(sh);
-        if (cs.fill === WHITE) { sh.style.fill = isContainer ? '#141519' : '#1f2127'; recolored = true; }
-        if (cs.stroke === DK) sh.style.stroke = '#565b62';
-      });
-      if (recolored) vis.querySelectorAll('text').forEach(t => { if (getComputedStyle(t).fill===DK) t.style.fill='#e6e8ee'; });
+  /* ============ BPMN ============ */
+  const viewer=new BpmnJS({container:'#canvas'});
+  let marked=[];
+  function darkenDiagram(){
+    const reg=viewer.get('elementRegistry'), cv=viewer.get('canvas');
+    const W='rgb(255, 255, 255)',DK='rgb(34, 36, 42)',BK='rgb(0, 0, 0)';
+    reg.forEach(el=>{ let g; try{g=cv.getGraphics(el)}catch(e){return} if(!g)return; const v=g.querySelector('.djs-visual'); if(!v)return;
+      if(el.type==='label'){v.querySelectorAll('text').forEach(t=>{const f=getComputedStyle(t).fill;if(f===DK||f===BK)t.style.fill='#cfd3da'});return}
+      const cont=/Participant|Lane|Collaboration|SubProcess/.test(el.type), conn=/SequenceFlow|MessageFlow|Association/.test(el.type);
+      if(conn){v.querySelectorAll('path,polyline').forEach(p=>{const c=getComputedStyle(p);if(c.stroke===DK)p.style.stroke='#6b7178';if(c.fill===DK)p.style.fill='#6b7178'});return}
+      let rec=false;
+      v.querySelectorAll('rect,circle,polygon,path').forEach(sh=>{const c=getComputedStyle(sh);if(c.fill===W){sh.style.fill=cont?'#141519':'#1f2127';rec=true}if(c.stroke===DK)sh.style.stroke='#565b62'});
+      if(rec)v.querySelectorAll('text').forEach(t=>{if(getComputedStyle(t).fill===DK)t.style.fill='#e6e8ee'});
     });
   }
-
-  function clearBpmnHl() { const c = viewer.get('canvas'); marked.forEach(id => { try { c.removeMarker(id,'nk-hl'); } catch(e){} }); marked = []; }
-  function focusBpmn(bpmnId) {
-    if (!bpmnId) return;
-    const canvas = viewer.get('canvas'), registry = viewer.get('elementRegistry');
-    const el = registry.get(bpmnId); if (!el) return;
-    clearBpmnHl(); canvas.addMarker(bpmnId,'nk-hl'); marked.push(bpmnId);
-    canvas.zoom(1.0);
-    try { canvas.scrollToElement(el, { top:140, bottom:140, left:160, right:160 }); }
-    catch(e){ const vb=canvas.viewbox(); canvas.viewbox({ x:el.x+el.width/2-vb.width/2, y:el.y+el.height/2-vb.height/2, width:vb.width, height:vb.height }); }
+  function clearBpmnHl(){const c=viewer.get('canvas');marked.forEach(id=>{try{c.removeMarker(id,'nk-hl')}catch(e){}});marked=[]}
+  function focusBpmn(id){ if(!id)return; const cv=viewer.get('canvas'),reg=viewer.get('elementRegistry'),el=reg.get(id); if(!el)return;
+    clearBpmnHl();cv.addMarker(id,'nk-hl');marked.push(id);cv.zoom(1.0);
+    try{cv.scrollToElement(el,{top:140,bottom:140,left:160,right:160})}catch(e){const vb=cv.viewbox();cv.viewbox({x:el.x+el.width/2-vb.width/2,y:el.y+el.height/2-vb.height/2,width:vb.width,height:vb.height})}
   }
+  async function loadBpmn(){const r=await fetch('diagram.bpmn');if(!r.ok)throw new Error('BPMN '+r.status);await viewer.importXML(await r.text());darkenDiagram();bpmnReady=true}
 
-  async function loadBpmn() {
-    const res = await fetch('diagram.bpmn');
-    if (!res.ok) throw new Error('BPMN-Datei nicht gefunden (' + res.status + ')');
-    await viewer.importXML(await res.text());
-    darkenDiagram();
-    bpmnReady = true;
-  }
+  /* ============ Simple overview (HTML nodes + SVG edges) ============ */
+  const NODE_W=216, NODE_H=68;
+  const edgeLayer=document.getElementById('edgeLayer');
+  const nodeLayer=document.getElementById('nodeLayer');
+  const swrap=document.getElementById('simpleWrap');
+  let sBounds=null, sx=0, sy=0, sscale=1;
+  function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 
-  /* ===================== Simple overview ===================== */
-  const NODE_W = 210, NODE_H = 56;
-  const svg = document.getElementById('simpleSvg');
-  const vp = document.getElementById('simpleVp');
-  const swrap = document.getElementById('simpleWrap');
-  let sBounds = null;
-  let sx = 0, sy = 0, sscale = 1; // viewport transform
+  function buildSimple(){
+    let mnX=1e9,mnY=1e9,mxX=-1e9,mxY=-1e9;
+    Object.values(NODES).forEach(n=>{mnX=Math.min(mnX,n.x);mnY=Math.min(mnY,n.y);mxX=Math.max(mxX,n.x);mxY=Math.max(mxY,n.y)});
+    sBounds={minX:mnX-NODE_W/2-70,minY:mnY-NODE_H/2-60,maxX:mxX+NODE_W/2+70,maxY:mxY+NODE_H/2+60};
 
-  function wrapTitle(t) {
-    const words = t.split(' '); const lines = []; let cur = '';
-    for (const w of words) {
-      if ((cur + ' ' + w).trim().length > 26) { if (cur) lines.push(cur); cur = w; }
-      else cur = (cur + ' ' + w).trim();
-      if (lines.length === 2) break;
-    }
-    if (cur && lines.length < 2) lines.push(cur);
-    if (lines.length === 2 && words.join(' ').length > lines.join(' ').length + 1) lines[1] = lines[1].replace(/.{1}$/, '…');
-    return lines.slice(0,2);
-  }
-  function esc(s){ return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-
-  function buildSimple() {
-    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-    Object.values(NODES).forEach(n => { minX=Math.min(minX,n.x); minY=Math.min(minY,n.y); maxX=Math.max(maxX,n.x); maxY=Math.max(maxY,n.y); });
-    sBounds = { minX:minX-NODE_W/2-60, minY:minY-NODE_H/2-50, maxX:maxX+NODE_W/2+60, maxY:maxY+NODE_H/2+50 };
-
-    let edgesHtml = '';
-    EDGES.forEach(([a,b]) => {
-      const s = NODES[a], t = NODES[b]; if (!s||!t) return;
-      const x1=s.x, y1=s.y+NODE_H/2, x2=t.x, y2=t.y-NODE_H/2;
-      let d;
-      if (x1===x2) d = `M${x1},${y1} L${x2},${y2}`;
-      else { const my=(y1+y2)/2; d = `M${x1},${y1} L${x1},${my} L${x2},${my} L${x2},${y2}`; }
-      edgesHtml += `<path class="sedge" d="${d}" marker-end="url(#arrow)"/>`;
+    let e='<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6069"/></marker></defs>';
+    EDGES.forEach(([a,b],i)=>{const s=NODES[a],t=NODES[b];if(!s||!t)return;
+      const x1=s.x,y1=s.y+NODE_H/2,x2=t.x,y2=t.y-NODE_H/2; let d;
+      if(x1===x2)d=`M${x1},${y1} L${x2},${y2}`; else{const my=(y1+y2)/2;d=`M${x1},${y1} L${x1},${my} L${x2},${my} L${x2},${y2}`}
+      e+=`<path class="edge" data-from="${a}" data-to="${b}" d="${d}" marker-end="url(#arrow)"/>`;
     });
+    edgeLayer.innerHTML=e;
 
-    let nodesHtml = '';
-    Object.keys(NODES).forEach(key => {
-      const n = NODES[key];
-      const left = n.x - NODE_W/2, top = n.y - NODE_H/2;
-      const col = (CATS[n.cat]||{}).color || '#888';
-      const lines = wrapTitle(n.title);
-      const ty = lines.length===2 ? [NODE_H/2-6, NODE_H/2+11] : [NODE_H/2+4];
-      let textSpans = lines.map((l,i)=>`<text class="snode-text" x="20" y="${ty[i]}">${esc(l)}</text>`).join('');
-      const dot = n.decision ? `<circle class="sdot" cx="${NODE_W-13}" cy="13" r="5" fill="${DECISION_COLOR}"/>` : '';
-      nodesHtml += `<g class="snode" data-key="${key}" transform="translate(${left},${top})">
-        <rect class="snode-bg" width="${NODE_W}" height="${NODE_H}" rx="10"/>
-        <rect class="snode-accent" width="5" height="${NODE_H}" rx="2.5" fill="${col}"/>
-        ${dot}${textSpans}
-      </g>`;
+    let h='';
+    Object.keys(NODES).forEach(key=>{const n=NODES[key];const col=(CATS[n.cat]||{}).color||'#888';
+      const left=n.x-NODE_W/2, top=n.y-NODE_H/2;
+      const dot=n.decision?'<div class="dec-dot"></div>':'';
+      h+=`<div class="node${n.decision?' dec':''}" data-key="${key}" tabindex="0" style="left:${left}px;top:${top}px;--accent:${col}">
+        <div class="ref">${esc(n.ref||'')}</div><div class="ttl">${esc(n.title)}</div>${dot}</div>`;
     });
+    nodeLayer.innerHTML=h;
+    nodeLayer.querySelectorAll('.node').forEach(g=>{ g.addEventListener('click',()=>selectNode(g.getAttribute('data-key')));
+      g.addEventListener('keydown',ev=>{if(ev.key==='Enter')selectNode(g.getAttribute('data-key'))}); });
 
-    vp.innerHTML =
-      `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-         <path d="M0,0 L10,5 L0,10 z" fill="#5a6069"/></marker></defs>` + edgesHtml + nodesHtml;
-
-    vp.querySelectorAll('.snode').forEach(g => g.addEventListener('click', () => selectNode(g.getAttribute('data-key'))));
-    buildLegend();
-    fitSimple();
+    buildLegend(); fitSimple();
   }
+  function buildLegend(){let h='';Object.keys(CATS).forEach(k=>{h+=`<div class="row"><span class="sw" style="background:${CATS[k].color}"></span>${CATS[k].label}</div>`});
+    h+=`<div class="row"><span class="sw dot"></span>Entscheidungspunkt</div>`;document.getElementById('legend').innerHTML=h}
 
-  function buildLegend() {
-    let h = '';
-    Object.keys(CATS).forEach(k => { h += `<div class="row"><span class="sw" style="background:${CATS[k].color}"></span>${CATS[k].label}</div>`; });
-    h += `<div class="row"><span class="sw dot" style="background:${DECISION_COLOR}"></span>Entscheidungspunkt</div>`;
-    document.getElementById('legend').innerHTML = h;
+  function applyT(glide){
+    [nodeLayer,edgeLayer].forEach(l=>l.classList.toggle('glide',!!glide));
+    nodeLayer.style.transform=`translate(${sx}px,${sy}px) scale(${sscale})`;
+    edgeLayer.setAttribute('transform',`translate(${sx},${sy}) scale(${sscale})`);
   }
+  function fitSimple(){const w=swrap.clientWidth||800,h=swrap.clientHeight||600,gw=sBounds.maxX-sBounds.minX,gh=sBounds.maxY-sBounds.minY;
+    sscale=Math.min(w/gw,h/gh)*0.95; sx=(w-gw*sscale)/2-sBounds.minX*sscale; sy=(h-gh*sscale)/2-sBounds.minY*sscale; applyT(false)}
 
-  function applySimpleTransform() { vp.setAttribute('transform', `translate(${sx},${sy}) scale(${sscale})`); }
-  function fitSimple() {
-    const w = swrap.clientWidth || 800, h = swrap.clientHeight || 600;
-    const gw = sBounds.maxX - sBounds.minX, gh = sBounds.maxY - sBounds.minY;
-    sscale = Math.min(w/gw, h/gh) * 0.96;
-    sx = (w - gw*sscale)/2 - sBounds.minX*sscale;
-    sy = (h - gh*sscale)/2 - sBounds.minY*sscale;
-    applySimpleTransform();
+  function markPath(key){
+    const idx=(key in nodeToStep)?nodeToStep[key]:-1;
+    const visitedKeys=new Set(); if(idx>=0)for(let i=0;i<=idx;i++)visitedKeys.add(STEPS[i].node);
+    visitedKeys.add(key);
+    nodeLayer.querySelectorAll('.node').forEach(n=>{const k=n.getAttribute('data-key');
+      n.classList.toggle('active',k===key);
+      n.classList.toggle('visited',k!==key&&visitedKeys.has(k));});
+    edgeLayer.querySelectorAll('.edge').forEach(p=>{const f=p.getAttribute('data-from'),t=p.getAttribute('data-to');
+      p.classList.remove('flow','visited');
+      if(t===key)p.classList.add('flow');
+      else if(visitedKeys.has(f)&&visitedKeys.has(t))p.classList.add('visited');});
   }
-  function focusSimple(key) {
-    vp.querySelectorAll('.snode.sel').forEach(g => g.classList.remove('sel'));
-    const n = NODES[key]; if (!n) return;
-    const g = vp.querySelector(`.snode[data-key="${key}"]`); if (g) g.classList.add('sel');
-    const w = swrap.clientWidth || 800, h = swrap.clientHeight || 600;
-    sscale = Math.max(sscale, 0.85);
-    sx = w/2 - n.x*sscale;
-    sy = h/2 - n.y*sscale;
-    applySimpleTransform();
-  }
+  function focusSimple(key){const n=NODES[key];if(!n)return; markPath(key);
+    const w=swrap.clientWidth||800,h=swrap.clientHeight||600; sscale=Math.max(sscale,0.9);
+    sx=w/2-n.x*sscale; sy=h*0.42-n.y*sscale; applyT(true)}
 
-  // pan & zoom for simple view
-  (function(){
-    let dragging=false, lx=0, ly=0;
-    swrap.addEventListener('mousedown', e => { dragging=true; lx=e.clientX; ly=e.clientY; swrap.classList.add('grabbing'); });
-    window.addEventListener('mousemove', e => { if(!dragging) return; sx+=e.clientX-lx; sy+=e.clientY-ly; lx=e.clientX; ly=e.clientY; applySimpleTransform(); });
-    window.addEventListener('mouseup', () => { dragging=false; swrap.classList.remove('grabbing'); });
-    swrap.addEventListener('wheel', e => {
-      e.preventDefault();
-      const r = swrap.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
-      const f = e.deltaY < 0 ? 1.12 : 1/1.12;
-      const ns = Math.min(3, Math.max(0.2, sscale*f));
-      sx = mx - (mx - sx) * (ns/sscale); sy = my - (my - sy) * (ns/sscale); sscale = ns;
-      applySimpleTransform();
-    }, { passive:false });
+  (function(){let drag=false,lx=0,ly=0;
+    swrap.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;swrap.classList.add('grabbing')});
+    window.addEventListener('mousemove',e=>{if(!drag)return;sx+=e.clientX-lx;sy+=e.clientY-ly;lx=e.clientX;ly=e.clientY;applyT(false)});
+    window.addEventListener('mouseup',()=>{drag=false;swrap.classList.remove('grabbing')});
+    swrap.addEventListener('wheel',e=>{e.preventDefault();const r=swrap.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+      const f=e.deltaY<0?1.12:1/1.12,ns=Math.min(3,Math.max(.2,sscale*f));
+      sx=mx-(mx-sx)*(ns/sscale);sy=my-(my-sy)*(ns/sscale);sscale=ns;applyT(false)},{passive:false});
   })();
 
-  /* ===================== Unified focus & view switch ===================== */
-  function focusNode(key) {
-    lastFocusKey = key;
-    if (currentView === 'simple') focusSimple(key);
-    else focusBpmn(NODES[key] && NODES[key].bpmnId);
+  /* ============ Unified focus & view switch ============ */
+  function focusNode(key){lastFocusKey=key; if(currentView==='simple')focusSimple(key); else focusBpmn(NODES[key]&&NODES[key].bpmnId)}
+  function setView(v){ if(v===currentView)return; currentView=v;
+    document.getElementById('vSimple').classList.toggle('active',v==='simple');
+    document.getElementById('vBpmn').classList.toggle('active',v==='bpmn');
+    document.getElementById('simpleWrap').classList.toggle('hidden',v!=='simple');
+    document.getElementById('canvasView').classList.toggle('hidden',v!=='bpmn');
+    if(v==='bpmn'&&bpmnReady){try{viewer.get('canvas').resized();viewer.get('canvas').zoom('fit-viewport','auto')}catch(e){}}
+    if(v==='simple')fitSimple();
+    if(lastFocusKey)focusNode(lastFocusKey);
   }
-  function clearAllHl() { clearBpmnHl(); vp.querySelectorAll('.snode.sel').forEach(g=>g.classList.remove('sel')); }
+  document.getElementById('vSimple').onclick=()=>setView('simple');
+  document.getElementById('vBpmn').onclick=()=>setView('bpmn');
 
-  function setView(v) {
-    if (v === currentView) return;
-    currentView = v;
-    document.getElementById('vSimple').classList.toggle('active', v==='simple');
-    document.getElementById('vBpmn').classList.toggle('active', v==='bpmn');
-    document.getElementById('simpleWrap').classList.toggle('hidden', v!=='simple');
-    document.getElementById('canvas').classList.toggle('hidden', v!=='bpmn');
-    if (v === 'bpmn' && bpmnReady) { try { viewer.get('canvas').resized(); viewer.get('canvas').zoom('fit-viewport','auto'); } catch(e){} }
-    if (v === 'simple') fitSimple();
-    if (lastFocusKey) focusNode(lastFocusKey);
+  document.getElementById('zoomIn').onclick=()=>{if(currentView==='bpmn'){const c=viewer.get('canvas');c.zoom(c.zoom()*1.2)}else{sscale=Math.min(3,sscale*1.2);applyT(true)}};
+  document.getElementById('zoomOut').onclick=()=>{if(currentView==='bpmn'){const c=viewer.get('canvas');c.zoom(c.zoom()/1.2)}else{sscale=Math.max(.2,sscale/1.2);applyT(true)}};
+  document.getElementById('zoomFit').onclick=()=>{if(currentView==='bpmn'){clearBpmnHl();viewer.get('canvas').zoom('fit-viewport','auto')}else fitSimple()};
+  window.addEventListener('resize',()=>{if(currentView==='simple')fitSimple()});
+
+  /* ============ Tour ============ */
+  let cur=0, playTimer=null;
+  const nodeToStep={}; STEPS.forEach((s,i)=>{if(!(s.node in nodeToStep))nodeToStep[s.node]=i});
+  if(!('beratung' in nodeToStep)&&('a_contact' in nodeToStep))nodeToStep['beratung']=nodeToStep['a_contact'];
+  const ACC={Eingang:'#3898EC',Anfragen:'#2BB8D6',Bestellungen:'#2273EE','Phase 2':'#6E8BFF',Sonstiges:'#747980'};
+  function renderTour(i){const s=STEPS[i],node=NODES[s.node]||{};
+    const cat=document.getElementById('tourCat'); cat.textContent=s.cat; cat.style.setProperty('--accent2',ACC[s.cat]||'#2273EE');
+    document.getElementById('tourStepNo').textContent='SCHRITT '+String(i+1).padStart(2,'0')+' / '+STEPS.length;
+    document.getElementById('tourTitle').textContent=s.title;
+    document.getElementById('tourText').textContent=s.body;
+    document.getElementById('tourRef').textContent='↳ '+(node.ref||'—');
+    document.getElementById('tourCount').textContent=String(i+1).padStart(2,'0')+' / '+STEPS.length;
+    document.getElementById('progBar').style.width=((i+1)/STEPS.length*100)+'%';
+    document.getElementById('tourPrev').disabled=(i===0);
+    document.getElementById('tourNext').textContent=(i===STEPS.length-1)?'Fertig ✓':'Weiter →';
   }
-  document.getElementById('vSimple').onclick = () => setView('simple');
-  document.getElementById('vBpmn').onclick = () => setView('bpmn');
-
-  /* ===================== Zoom controls (active view) ===================== */
-  document.getElementById('zoomIn').onclick = () => {
-    if (currentView==='bpmn'){ const c=viewer.get('canvas'); c.zoom(c.zoom()*1.2); }
-    else { sscale=Math.min(3,sscale*1.2); applySimpleTransform(); }
+  function showStep(i){cur=Math.max(0,Math.min(STEPS.length-1,i));renderTour(cur);focusNode(STEPS[cur].node)}
+  document.getElementById('tourPrev').onclick=()=>{stopPlay();showStep(cur-1)};
+  document.getElementById('tourNext').onclick=()=>{stopPlay(); if(cur<STEPS.length-1)showStep(cur+1); else showStep(0)};
+  function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;document.getElementById('tourPlay').innerHTML='▶ Abspielen'}}
+  document.getElementById('tourPlay').onclick=()=>{
+    if(playTimer){stopPlay();return}
+    document.getElementById('tourPlay').innerHTML='❚❚ Pause';
+    playTimer=setInterval(()=>{ if(cur<STEPS.length-1)showStep(cur+1); else {showStep(0);} },3600);
   };
-  document.getElementById('zoomOut').onclick = () => {
-    if (currentView==='bpmn'){ const c=viewer.get('canvas'); c.zoom(c.zoom()/1.2); }
-    else { sscale=Math.max(0.2,sscale/1.2); applySimpleTransform(); }
-  };
-  document.getElementById('zoomFit').onclick = () => {
-    clearAllHl(); lastFocusKey=null;
-    if (currentView==='bpmn'){ viewer.get('canvas').zoom('fit-viewport','auto'); }
-    else fitSimple();
-  };
-  window.addEventListener('resize', () => { if (currentView==='simple') fitSimple(); });
 
-  /* ===================== Tour ===================== */
-  let cur = 0;
-  const nodeToStep = {};
-  STEPS.forEach((s,i)=>{ if(!(s.node in nodeToStep)) nodeToStep[s.node]=i; });
-  if (!('beratung' in nodeToStep) && ('a_contact' in nodeToStep)) nodeToStep['beratung'] = nodeToStep['a_contact'];
+  function selectNode(key){stopPlay();switchTab('tour'); if(key in nodeToStep)showStep(nodeToStep[key]); else focusNode(key)}
 
-  function renderTour(i) {
-    const s = STEPS[i], node = NODES[s.node] || {};
-    document.getElementById('tourCat').textContent = s.cat;
-    document.getElementById('tourStepNo').textContent = 'Schritt ' + String(i+1).padStart(2,'0') + ' / ' + STEPS.length;
-    document.getElementById('tourTitle').textContent = s.title;
-    document.getElementById('tourRef').textContent = '📍 ' + (node.ref || '—');
-    document.getElementById('tourText').textContent = s.body;
-    document.getElementById('tourProgress').textContent = (i+1) + ' von ' + STEPS.length;
-    document.getElementById('tourPrev').disabled = (i===0);
-    document.getElementById('tourNext').textContent = (i===STEPS.length-1) ? 'Fertig ✓' : 'Weiter →';
+  /* ============ Tabs ============ */
+  function switchTab(w){const tour=w==='tour';
+    document.getElementById('tabTour').classList.toggle('active',tour);
+    document.getElementById('tabChat').classList.toggle('active',!tour);
+    document.getElementById('paneTour').classList.toggle('active',tour);
+    document.getElementById('paneChat').classList.toggle('active',!tour);}
+  document.getElementById('tabTour').onclick=()=>switchTab('tour');
+  document.getElementById('tabChat').onclick=()=>switchTab('chat');
+
+  /* ============ Assistant ============ */
+  const STOP=new Set(['der','die','das','und','oder','wie','was','wo','wann','warum','ist','sind','ein','eine','einen','dem','den','des','mit','für','von','im','in','am','an','auf','bei','zu','zur','zum','wird','werden','man','es','sich','auch','noch','nur','aber','wenn','dann','beim','passiert','gibt','welche','welcher','welches','mir','du','ich','sie','er','wieso','genau']);
+  function tokens(s){return s.toLowerCase().normalize('NFC').replace(/[^a-zäöüß0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w))}
+  const CORPUS=[];
+  FAQ.forEach(f=>CORPUS.push({answer:f.a,node:f.node,hay:(f.q+' '+f.keywords.join(' ')+' '+f.a).toLowerCase(),boost:1.6}));
+  Object.keys(NODES).forEach(k=>{const n=NODES[k];CORPUS.push({answer:n.desc,node:k,hay:(n.title+' '+n.ref+' '+n.desc).toLowerCase(),boost:1})});
+  STEPS.forEach(s=>CORPUS.push({answer:s.body,node:s.node,hay:(s.title+' '+s.body+' '+s.cat).toLowerCase(),boost:.9}));
+  function answer(q){const qt=tokens(q);if(!qt.length)return null;let best=null,bs=0;
+    for(const it of CORPUS){let sc=0;for(const t of qt){if(it.hay.includes(t))sc+=(it.hay.split(t).length-1>1?1.4:1)}sc*=it.boost;if(sc>bs){bs=sc;best=it}}
+    return(!best||bs<1)?null:best}
+  const msgsEl=document.getElementById('msgs'), botAva=document.getElementById('botAva');
+  function addMsg(role,text,nodeKey){const w=document.createElement('div');w.className='msg '+role;
+    const b=document.createElement('div');b.className='bub';b.textContent=text;w.appendChild(b);
+    if(nodeKey&&NODES[nodeKey]){const c=document.createElement('button');c.className='chip-go';c.textContent='📍 Im Diagramm zeigen: '+NODES[nodeKey].title;
+      c.onclick=()=>{focusNode(nodeKey);if(window.innerWidth<=880)document.getElementById('panel').classList.remove('open')};w.appendChild(c)}
+    msgsEl.appendChild(w);msgsEl.scrollTop=msgsEl.scrollHeight;return w}
+  function ask(q){addMsg('user',q);
+    const typing=document.createElement('div');typing.className='msg bot';typing.innerHTML='<div class="bub typing">•••</div>';
+    msgsEl.appendChild(typing);msgsEl.scrollTop=msgsEl.scrollHeight; botAva.classList.add('think');
+    setTimeout(()=>{ typing.remove(); botAva.classList.remove('think');
+      const res=answer(q);
+      if(!res)addMsg('bot','Dazu finde ich im hinterlegten Ablauf nichts Passendes. Frag mich z. B. nach dem Spam-Filter, der KI-Klassifizierung, dem Artikel-Matching, dem Status VALIDIERT oder dem Versand.');
+      else{addMsg('bot',res.answer,res.node); if(res.node)focusNode(res.node)}
+    },620);
   }
-  function showStep(i) { cur = Math.max(0, Math.min(STEPS.length-1, i)); renderTour(cur); focusNode(STEPS[cur].node); }
-  document.getElementById('tourPrev').onclick = () => showStep(cur-1);
-  document.getElementById('tourNext').onclick = () => { if (cur < STEPS.length-1) showStep(cur+1); else showStep(0); };
+  function send(){const inp=document.getElementById('cin'),t=inp.value.trim();if(!t)return;inp.value='';ask(t)}
+  document.getElementById('csend').onclick=send;
+  document.getElementById('cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+  const sugg=['Welche Systeme sind angebunden?','Warum entstehen Dubletten?','Was passiert beim Artikel-Matching?','Was bedeutet VALIDIERT?','Wie schnell läuft das?'];
+  const sEl=document.getElementById('suggestions');
+  sugg.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>{switchTab('chat');ask(q)};sEl.appendChild(b)});
+  addMsg('bot','Hallo! Ich erkläre Dir den Auftragsablauf von der eingehenden E-Mail bis zur Versandbestätigung. Tippe eine Frage ein oder wähle einen Vorschlag.');
 
-  // click a node in any view → jump tour to it
-  function selectNode(key) {
-    switchTab('tour');
-    if (key in nodeToStep) showStep(nodeToStep[key]);
-    else { focusNode(key); }
-  }
+  document.getElementById('panelToggle').onclick=()=>document.getElementById('panel').classList.toggle('open');
 
-  /* ===================== Tabs ===================== */
-  function switchTab(which) {
-    const tour = which==='tour';
-    document.getElementById('tabTour').classList.toggle('active', tour);
-    document.getElementById('tabChat').classList.toggle('active', !tour);
-    document.getElementById('paneTour').classList.toggle('active', tour);
-    document.getElementById('paneChat').classList.toggle('active', !tour);
-  }
-  document.getElementById('tabTour').onclick = () => switchTab('tour');
-  document.getElementById('tabChat').onclick = () => switchTab('chat');
-
-  /* ===================== Assistant ===================== */
-  const STOP = new Set(['der','die','das','und','oder','wie','was','wo','wann','warum','ist','sind','ein','eine','einen','dem','den','des','mit','für','von','im','in','am','an','auf','bei','zu','zur','zum','wird','werden','man','es','sich','auch','noch','nur','aber','wenn','dann','beim','passiert','gibt','welche','welcher','welches','mir','du','ich','sie','er','wieso','genau']);
-  function tokens(s){ return (s.toLowerCase().normalize('NFC').replace(/[^a-zäöüß0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2 && !STOP.has(w))); }
-  const CORPUS = [];
-  FAQ.forEach(f => CORPUS.push({ answer:f.a, node:f.node, hay:(f.q+' '+f.keywords.join(' ')+' '+f.a).toLowerCase(), boost:1.6 }));
-  Object.keys(NODES).forEach(k => { const n=NODES[k]; CORPUS.push({ answer:n.desc, node:k, hay:(n.title+' '+n.ref+' '+n.desc).toLowerCase(), boost:1.0 }); });
-  STEPS.forEach(s => CORPUS.push({ answer:s.body, node:s.node, hay:(s.title+' '+s.body+' '+s.cat).toLowerCase(), boost:0.9 }));
-  function answer(query) {
-    const qt = tokens(query); if (!qt.length) return null;
-    let best=null, bestScore=0;
-    for (const item of CORPUS) { let sc=0; for (const t of qt){ if (item.hay.includes(t)) sc += (item.hay.split(t).length-1>1?1.4:1); } sc*=item.boost; if (sc>bestScore){ bestScore=sc; best=item; } }
-    return (!best || bestScore < 1) ? null : best;
-  }
-  const msgsEl = document.getElementById('msgs');
-  function addMsg(role, text, nodeKey) {
-    const w = document.createElement('div'); w.className='msg '+role;
-    const b = document.createElement('div'); b.className='bub'; b.textContent=text; w.appendChild(b);
-    if (nodeKey && NODES[nodeKey]) {
-      const c = document.createElement('button'); c.className='chip-go';
-      c.textContent = '📍 Im Diagramm zeigen: ' + NODES[nodeKey].title;
-      c.onclick = () => { focusNode(nodeKey); if (window.innerWidth<=880) document.getElementById('panel').classList.remove('open'); };
-      w.appendChild(c);
-    }
-    msgsEl.appendChild(w); msgsEl.scrollTop = msgsEl.scrollHeight;
-  }
-  function ask(query) {
-    addMsg('user', query);
-    const res = answer(query);
-    if (!res) addMsg('bot', 'Dazu finde ich im hinterlegten Ablauf nichts Passendes. Frag mich z. B. nach dem Spam-Filter, der KI-Klassifizierung, dem Artikel-Matching, dem Status VALIDIERT oder dem Versand. Oder nutze die geführte Tour.');
-    else { addMsg('bot', res.answer, res.node); if (res.node) focusNode(res.node); }
-  }
-  function send(){ const inp=document.getElementById('cin'); const t=inp.value.trim(); if(!t) return; inp.value=''; ask(t); }
-  document.getElementById('csend').onclick = send;
-  document.getElementById('cin').addEventListener('keydown', e => { if (e.key==='Enter') send(); });
-  const sugg = ['Welche Systeme sind angebunden?','Warum entstehen Dubletten?','Was passiert beim Artikel-Matching?','Was bedeutet VALIDIERT?','Wie schnell läuft das?'];
-  const sEl = document.getElementById('suggestions');
-  sugg.forEach(q => { const b=document.createElement('button'); b.textContent=q; b.onclick=()=>{ switchTab('chat'); ask(q); }; sEl.appendChild(b); });
-  addMsg('bot', 'Hallo! Ich erkläre den Auftragsablauf von der eingehenden E-Mail bis zur Versandbestätigung. Tippe eine Frage ein oder wähle einen Vorschlag.');
-
-  document.getElementById('panelToggle').onclick = () => document.getElementById('panel').classList.toggle('open');
-
-  /* ===================== Init ===================== */
-  (async function init() {
-    buildSimple();
-    try { await loadBpmn(); } catch(e){ console.error(e); }
-    overlay.classList.add('hidden');
-    showStep(0);
-  })();
+  /* ============ Init ============ */
+  (async function(){ buildSimple(); try{await loadBpmn()}catch(e){console.error(e)} overlay.classList.add('hidden'); showStep(0); })();
   </script>
 </body>
 </html>
