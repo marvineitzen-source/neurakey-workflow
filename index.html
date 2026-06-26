@@ -3,130 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neurakey · Workflow-Automation</title>
+  <title>Neurakey · Auftragsautomatisierung</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-  <!-- bpmn-js viewer styles -->
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
 
   <style>
     :root {
-      --black: #131414;
-      --surface: #181919;
-      --elevated: #1d1e1e;
-      --blue: #2273ee;
-      --blue-light: #039bff;
-      --white: #f4f5f9;
-      --gray: #90959b;
-      --border: #2a2d2d;
+      --black:#131414; --surface:#181919; --elevated:#1d1e1e; --elevated2:#222424;
+      --blue:#2273ee; --blue-light:#039bff; --white:#f4f5f9; --gray:#90959b; --border:#2a2d2d;
     }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
+    * { margin:0; padding:0; box-sizing:border-box; }
     html, body {
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: var(--black);
-      color: var(--white);
-      overflow: hidden;
+      height:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+      background:var(--black); color:var(--white); overflow:hidden;
     }
-
-    #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    #app { display:flex; flex-direction:column; height:100vh; height:100dvh; }
 
     /* ---------- Header ---------- */
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 13px 22px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-      flex-shrink: 0;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:13px 22px; background:var(--surface); border-bottom:1px solid var(--border);
+      z-index:10; flex-shrink:0;
     }
-
-    .brand { display: flex; align-items: center; gap: 13px; }
-
+    .brand { display:flex; align-items:center; gap:13px; }
     .brand .logo {
-      width: 40px; height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 14px rgba(34,115,238,0.35);
+      width:40px; height:40px; border-radius:11px;
+      background:linear-gradient(135deg,var(--blue) 0%,var(--blue-light) 100%);
+      display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(34,115,238,.35);
     }
-    .brand .logo svg { width: 26px; height: 26px; display: block; }
+    .brand .logo svg { width:26px; height:26px; display:block; }
+    .brand .titles .name { font-size:16px; font-weight:600; color:var(--white); letter-spacing:-.2px; }
+    .brand .titles .sub { font-size:12px; color:var(--gray); }
+    .header-right { font-size:12px; color:var(--gray); display:flex; align-items:center; gap:9px; }
+    .badge { padding:4px 11px; border-radius:999px; background:rgba(244,245,249,.04); border:1px solid var(--border); font-size:11px; color:var(--gray); }
+    .badge.brand-badge { color:var(--white); border-color:rgba(34,115,238,.4); background:rgba(34,115,238,.08); }
 
-    .brand .titles { line-height: 1.3; }
-    .brand .titles .name { font-size: 16px; font-weight: 600; color: var(--white); letter-spacing: -0.2px; }
-    .brand .titles .sub { font-size: 12px; color: var(--gray); }
-
-    .header-right { font-size: 12px; color: var(--gray); display: flex; align-items: center; gap: 9px; }
-    .badge {
-      padding: 4px 11px; border-radius: 999px;
-      background: rgba(244,245,249,0.04);
-      border: 1px solid var(--border);
-      font-size: 11px; color: var(--gray);
-    }
-    .badge.brand-badge { color: var(--white); border-color: rgba(34,115,238,0.4); background: rgba(34,115,238,0.08); }
+    /* ---------- Body split ---------- */
+    .body { flex:1; display:flex; min-height:0; }
 
     /* ---------- Canvas ---------- */
+    #canvasWrap { flex:1; position:relative; min-width:0; }
     #canvas {
-      flex: 1; position: relative;
-      background-color: #0e0f0f;
-      background-image: radial-gradient(circle at 1px 1px, rgba(244,245,249,0.045) 1px, transparent 0);
-      background-size: 24px 24px;
+      position:absolute; inset:0;
+      background-color:#0e0f0f;
+      background-image:radial-gradient(circle at 1px 1px, rgba(244,245,249,.045) 1px, transparent 0);
+      background-size:24px 24px;
     }
-
-    /* recolour bpmn default elements slightly for dark bg legibility handled by bpmn-js itself */
-
-    /* ---------- Controls ---------- */
-    .controls {
-      position: absolute; bottom: 24px; right: 24px;
-      display: flex; flex-direction: column; gap: 9px; z-index: 20;
-    }
+    .controls { position:absolute; bottom:24px; right:24px; display:flex; flex-direction:column; gap:9px; z-index:20; }
     .controls button {
-      width: 46px; height: 46px; border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--elevated);
-      color: var(--white);
-      font-size: 20px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s, border-color 0.15s, transform 0.05s;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.45);
+      width:46px; height:46px; border-radius:12px; border:1px solid var(--border);
+      background:var(--elevated); color:var(--white); font-size:20px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; transition:background .15s,border-color .15s,transform .05s;
+      box-shadow:0 3px 12px rgba(0,0,0,.45);
     }
-    .controls button:hover { background: #262828; border-color: var(--blue); }
-    .controls button:active { transform: scale(0.93); }
+    .controls button:hover { background:#262828; border-color:var(--blue); }
+    .controls button:active { transform:scale(.93); }
 
-    /* ---------- Overlay ---------- */
-    .overlay {
-      position: absolute; inset: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px;
-      background: var(--black);
-    }
-    .overlay.hidden { display: none; }
-    .spinner {
-      width: 40px; height: 40px;
-      border: 3px solid var(--border);
-      border-top-color: var(--blue);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .overlay .msg { color: var(--gray); font-size: 14px; }
-    .overlay.error .msg { color: #ff8585; text-align: center; line-height: 1.5; }
+    /* highlight of a bpmn element */
+    .nk-hl .djs-visual > :nth-child(1) { stroke:var(--blue) !important; stroke-width:3px !important; }
+    .nk-hl .djs-visual > rect { fill:rgba(34,115,238,.16) !important; }
+    .nk-hl.djs-shape { filter:drop-shadow(0 0 6px rgba(34,115,238,.85)); }
 
-    .bjs-powered-by { opacity: 0.25; }
-
-    footer {
-      flex-shrink: 0;
-      padding: 8px 22px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      font-size: 11px; color: var(--gray); text-align: center;
+    /* ---------- Side panel ---------- */
+    .panel {
+      width:390px; flex-shrink:0; background:var(--surface); border-left:1px solid var(--border);
+      display:flex; flex-direction:column; min-height:0;
     }
-    footer a { color: var(--blue); text-decoration: none; }
+    .tabs { display:flex; border-bottom:1px solid var(--border); flex-shrink:0; }
+    .tabs button {
+      flex:1; padding:14px 8px; background:none; border:none; color:var(--gray);
+      font-size:13.5px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; transition:.15s;
+    }
+    .tabs button.active { color:var(--white); border-bottom-color:var(--blue); background:rgba(34,115,238,.05); }
+    .tabs button:hover:not(.active) { color:var(--white); }
+
+    .tabpane { flex:1; min-height:0; display:none; flex-direction:column; }
+    .tabpane.active { display:flex; }
+
+    /* ----- Tour pane ----- */
+    .tour-body { flex:1; overflow-y:auto; padding:22px; }
+    .tour-cat {
+      display:inline-block; font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase;
+      color:var(--blue); background:rgba(34,115,238,.1); padding:4px 10px; border-radius:999px; margin-bottom:14px;
+    }
+    .tour-step-no { font-size:12px; color:var(--gray); margin-bottom:6px; }
+    .tour-title { font-size:20px; font-weight:600; line-height:1.3; margin-bottom:14px; }
+    .tour-ref {
+      font-size:12px; color:var(--gray); margin-bottom:16px; padding:7px 11px;
+      background:var(--elevated); border:1px solid var(--border); border-radius:8px; display:inline-block;
+    }
+    .tour-text { font-size:15px; line-height:1.65; color:#d6d9e0; }
+    .tour-nav { flex-shrink:0; display:flex; gap:10px; padding:16px 22px; border-top:1px solid var(--border); align-items:center; }
+    .tour-nav .progress { flex:1; font-size:12px; color:var(--gray); }
+    .tour-nav button {
+      padding:9px 16px; border-radius:9px; border:1px solid var(--border); background:var(--elevated);
+      color:var(--white); font-size:13px; font-weight:600; cursor:pointer; transition:.15s;
+    }
+    .tour-nav button:hover:not(:disabled) { border-color:var(--blue); background:#262828; }
+    .tour-nav button:disabled { opacity:.4; cursor:default; }
+    .tour-nav button.primary { background:var(--blue); border-color:var(--blue); }
+    .tour-nav button.primary:hover { background:#1b63d4; }
+
+    /* ----- Assistant pane ----- */
+    .chat-intro { padding:18px 22px; border-bottom:1px solid var(--border); flex-shrink:0; }
+    .chat-intro .h { font-size:14px; font-weight:600; margin-bottom:6px; }
+    .chat-intro .p { font-size:12.5px; color:var(--gray); line-height:1.5; }
+    .suggestions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .suggestions button {
+      font-size:12px; color:var(--white); background:var(--elevated); border:1px solid var(--border);
+      border-radius:999px; padding:6px 12px; cursor:pointer; transition:.15s; text-align:left;
+    }
+    .suggestions button:hover { border-color:var(--blue); background:#262828; }
+
+    .msgs { flex:1; overflow-y:auto; padding:18px 22px; display:flex; flex-direction:column; gap:14px; }
+    .msg { display:flex; flex-direction:column; gap:8px; max-width:100%; }
+    .msg .bub { font-size:14px; line-height:1.6; padding:12px 15px; border-radius:14px; }
+    .msg.user { align-items:flex-end; }
+    .msg.user .bub { background:var(--blue); color:#fff; border-bottom-right-radius:4px; max-width:85%; }
+    .msg.bot .bub { background:var(--elevated); border:1px solid var(--border); color:#d6d9e0; border-bottom-left-radius:4px; }
+    .chip-go {
+      align-self:flex-start; font-size:12px; font-weight:600; color:var(--white);
+      background:rgba(34,115,238,.12); border:1px solid rgba(34,115,238,.4); border-radius:8px;
+      padding:7px 12px; cursor:pointer; transition:.15s;
+    }
+    .chip-go:hover { background:rgba(34,115,238,.22); }
+
+    .chat-input { flex-shrink:0; padding:14px 16px; border-top:1px solid var(--border); display:flex; gap:10px; }
+    .chat-input input {
+      flex:1; background:var(--elevated); border:1px solid var(--border); border-radius:10px;
+      padding:11px 14px; color:var(--white); font-size:14px; outline:none;
+    }
+    .chat-input input:focus { border-color:var(--blue); }
+    .chat-input button {
+      width:44px; border-radius:10px; border:none; background:var(--blue); color:#fff; font-size:18px; cursor:pointer;
+    }
+    .chat-input button:hover { background:#1b63d4; }
+
+    /* overlay */
+    .overlay { position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; background:var(--black); }
+    .overlay.hidden { display:none; }
+    .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .overlay .msg2 { color:var(--gray); font-size:14px; }
+    .bjs-powered-by { opacity:.25; }
+
+    footer { flex-shrink:0; padding:8px 22px; background:var(--surface); border-top:1px solid var(--border); font-size:11px; color:var(--gray); text-align:center; }
+
+    /* responsive */
+    @media (max-width:880px) {
+      .panel { position:fixed; right:0; top:0; bottom:0; z-index:50; box-shadow:-8px 0 30px rgba(0,0,0,.5); transform:translateX(100%); transition:transform .25s; }
+      .panel.open { transform:translateX(0); }
+      .panel-toggle { display:flex !important; }
+    }
+    .panel-toggle {
+      display:none; position:absolute; top:14px; right:14px; z-index:40;
+      align-items:center; gap:7px; padding:9px 14px; border-radius:10px; cursor:pointer;
+      background:var(--blue); color:#fff; border:none; font-size:13px; font-weight:600; box-shadow:0 3px 12px rgba(0,0,0,.4);
+    }
   </style>
 </head>
 <body>
@@ -135,12 +171,12 @@
       <div class="brand">
         <div class="logo">
           <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
-            <path fill="#ffffff" d="M430.4042553191,173.6387023049v55.5520416954c0,15.2160416606-12.4117925642,27.6278342248-27.6544147849,27.6278342248h-55.5520416954c-15.3795121055,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v44.4214321305c0,13.7182270959-11.159848181,24.8501656887-24.8501656886,24.8501656887h-47.2243521988c-13.7182270959,0-24.8780752768-11.1319385928-24.8780752768-24.8501656887v-44.4214321305c0-15.4060926657-12.5207728609-27.9255364986-27.8989559384-27.9255364986h-27.7899756418c-15.3781830775,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v27.7633950815c0,7.5661564481-6.178651208,13.744807656-13.744807656,13.744807656h-41.6730022106c-7.5927370082,0-13.744807656-6.178651208-13.744807656-13.744807656v-41.6716731825c0-7.566156448,6.1520706478-13.746136684,13.744807656-13.746136684h27.7633950816c15.4060926656,0,27.9268655265-12.5194438329,27.9268655265-27.8989559384v-36.1176651382c0-10.642856286,8.6546303864-19.2988157003,19.2974866723-19.2988157003h44.4480126907c10.6415272579,0,19.2974866723,8.6559594144,19.2974866723,19.2988157003v36.1176651382c0,15.3795121055,12.5207728609,27.8989559384,27.9268655266,27.8989559384h41.6437635944c15.4060926657,0,27.9255364985-12.5194438329,27.9255364985-27.8989559384v-55.5520416954c0-15.2426222207,12.4117925643-27.6544147849,27.6278342248-27.6544147849h55.5520416954c15.2426222207,0,27.6544147849,12.4117925642,27.6544147849,27.6544147849Z"/>
+            <path fill="#fff" d="M430.4042553191,173.6387023049v55.5520416954c0,15.2160416606-12.4117925642,27.6278342248-27.6544147849,27.6278342248h-55.5520416954c-15.3795121055,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v44.4214321305c0,13.7182270959-11.159848181,24.8501656887-24.8501656886,24.8501656887h-47.2243521988c-13.7182270959,0-24.8780752768-11.1319385928-24.8780752768-24.8501656887v-44.4214321305c0-15.4060926657-12.5207728609-27.9255364986-27.8989559384-27.9255364986h-27.7899756418c-15.3781830775,0-27.8989559384,12.5194438329-27.8989559384,27.9255364986v27.7633950815c0,7.5661564481-6.178651208,13.744807656-13.744807656,13.744807656h-41.6730022106c-7.5927370082,0-13.744807656-6.178651208-13.744807656-13.744807656v-41.6716731825c0-7.566156448,6.1520706478-13.746136684,13.744807656-13.746136684h27.7633950816c15.4060926656,0,27.9268655265-12.5194438329,27.9268655265-27.8989559384v-36.1176651382c0-10.642856286,8.6546303864-19.2988157003,19.2974866723-19.2988157003h44.4480126907c10.6415272579,0,19.2974866723,8.6559594144,19.2974866723,19.2988157003v36.1176651382c0,15.3795121055,12.5207728609,27.8989559384,27.9268655266,27.8989559384h41.6437635944c15.4060926657,0,27.9255364985-12.5194438329,27.9255364985-27.8989559384v-55.5520416954c0-15.2426222207,12.4117925643-27.6544147849,27.6278342248-27.6544147849h55.5520416954c15.2426222207,0,27.6544147849,12.4117925642,27.6544147849,27.6544147849Z"/>
           </svg>
         </div>
         <div class="titles">
-          <div class="name" id="boardName">Auftragsautomatisierung</div>
-          <div class="sub">BPMN 2.0 · Prozess-Übersicht</div>
+          <div class="name">Auftragsautomatisierung</div>
+          <div class="sub">BPMN 2.0 · Prozess-Übersicht & Assistent</div>
         </div>
       </div>
       <div class="header-right">
@@ -149,47 +185,207 @@
       </div>
     </header>
 
-    <div id="canvas">
-      <div class="overlay" id="overlay">
-        <div class="spinner"></div>
-        <div class="msg">Diagramm wird geladen…</div>
+    <div class="body">
+      <div id="canvasWrap">
+        <div id="canvas"></div>
+        <button class="panel-toggle" id="panelToggle">☰ Erklärung</button>
+        <div class="controls">
+          <button id="zoomIn"  title="Vergrößern">+</button>
+          <button id="zoomOut" title="Verkleinern">−</button>
+          <button id="zoomFit" title="Alles anzeigen">⤢</button>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="spinner"></div>
+          <div class="msg2">Diagramm wird geladen…</div>
+        </div>
       </div>
 
-      <div class="controls">
-        <button id="zoomIn"  title="Vergrößern">+</button>
-        <button id="zoomOut" title="Verkleinern">−</button>
-        <button id="zoomFit" title="Alles anzeigen">⤢</button>
-      </div>
+      <aside class="panel" id="panel">
+        <div class="tabs">
+          <button id="tabTour" class="active">Geführte Tour</button>
+          <button id="tabChat">Assistent</button>
+        </div>
+
+        <!-- Tour -->
+        <div class="tabpane active" id="paneTour">
+          <div class="tour-body">
+            <span class="tour-cat" id="tourCat">Eingang</span>
+            <div class="tour-step-no" id="tourStepNo">Schritt 01 / 20</div>
+            <div class="tour-title" id="tourTitle">…</div>
+            <div class="tour-ref" id="tourRef">…</div>
+            <div class="tour-text" id="tourText">…</div>
+          </div>
+          <div class="tour-nav">
+            <button id="tourPrev">← Zurück</button>
+            <span class="progress" id="tourProgress"></span>
+            <button id="tourNext" class="primary">Weiter →</button>
+          </div>
+        </div>
+
+        <!-- Assistant -->
+        <div class="tabpane" id="paneChat">
+          <div class="chat-intro">
+            <div class="h">neurakey · Assistent</div>
+            <div class="p">Ich erkläre den Auftragsablauf. Stell mir eine Frage – ich zeige die passende Stelle im Diagramm.</div>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <div class="chat-input">
+            <input id="cin" type="text" placeholder="Frage zum Ablauf…" autocomplete="off" />
+            <button id="csend" title="Senden">➤</button>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <footer>© 2026 neurakey · Interaktives Workflow-Diagramm · Zoom mit Scrollrad, Verschieben per Drag</footer>
   </div>
 
   <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.development.js"></script>
+  <script src="kb.js"></script>
   <script>
-    const overlay = document.getElementById('overlay');
-    const viewer = new BpmnJS({ container: '#canvas' });
+  /* ============ BPMN Viewer ============ */
+  const overlay = document.getElementById('overlay');
+  const viewer = new BpmnJS({ container:'#canvas' });
+  let marked = [];
 
-    async function run() {
-      try {
-        const res = await fetch('diagram.bpmn');
-        if (!res.ok) throw new Error('BPMN-Datei nicht gefunden (' + res.status + ')');
-        const xml = await res.text();
-        await viewer.importXML(xml);
-        viewer.get('canvas').zoom('fit-viewport', 'auto');
-        overlay.classList.add('hidden');
-      } catch (err) {
-        console.error(err);
-        overlay.classList.add('error');
-        overlay.innerHTML = '<div class="msg">Fehler beim Laden:<br>' + (err.message || err) + '</div>';
-      }
+  async function run() {
+    try {
+      const res = await fetch('diagram.bpmn');
+      if (!res.ok) throw new Error('BPMN-Datei nicht gefunden (' + res.status + ')');
+      await viewer.importXML(await res.text());
+      viewer.get('canvas').zoom('fit-viewport', 'auto');
+      overlay.classList.add('hidden');
+      showStep(0);
+    } catch (err) {
+      console.error(err);
+      overlay.innerHTML = '<div class="msg2" style="color:#ff8585;text-align:center;line-height:1.5">Fehler beim Laden:<br>' + (err.message || err) + '</div>';
     }
+  }
 
-    document.getElementById('zoomIn').onclick  = () => { const c = viewer.get('canvas'); c.zoom(c.zoom() * 1.2); };
-    document.getElementById('zoomOut').onclick = () => { const c = viewer.get('canvas'); c.zoom(c.zoom() / 1.2); };
-    document.getElementById('zoomFit').onclick = () => { viewer.get('canvas').zoom('fit-viewport', 'auto'); };
+  function clearHighlight() {
+    const canvas = viewer.get('canvas');
+    marked.forEach(id => { try { canvas.removeMarker(id, 'nk-hl'); } catch(e){} });
+    marked = [];
+  }
+  function focusNode(bpmnId) {
+    if (!bpmnId) return;
+    const canvas = viewer.get('canvas');
+    const registry = viewer.get('elementRegistry');
+    const el = registry.get(bpmnId);
+    if (!el) return;
+    clearHighlight();
+    canvas.addMarker(bpmnId, 'nk-hl');
+    marked.push(bpmnId);
+    canvas.zoom(1.0);
+    try { canvas.scrollToElement(el, { top:140, bottom:140, left:160, right:160 }); }
+    catch(e) {
+      const vb = canvas.viewbox();
+      canvas.viewbox({ x: el.x + el.width/2 - vb.width/2, y: el.y + el.height/2 - vb.height/2, width: vb.width, height: vb.height });
+    }
+  }
 
-    run();
+  document.getElementById('zoomIn').onclick  = () => { const c=viewer.get('canvas'); c.zoom(c.zoom()*1.2); };
+  document.getElementById('zoomOut').onclick = () => { const c=viewer.get('canvas'); c.zoom(c.zoom()/1.2); };
+  document.getElementById('zoomFit').onclick = () => { clearHighlight(); viewer.get('canvas').zoom('fit-viewport','auto'); };
+
+  /* ============ Guided Tour ============ */
+  let cur = 0;
+  function showStep(i) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    const s = STEPS[cur];
+    const node = NODES[s.node] || {};
+    document.getElementById('tourCat').textContent = s.cat;
+    document.getElementById('tourStepNo').textContent = 'Schritt ' + String(cur+1).padStart(2,'0') + ' / ' + STEPS.length;
+    document.getElementById('tourTitle').textContent = s.title;
+    document.getElementById('tourRef').textContent = '📍 ' + (node.ref || '—');
+    document.getElementById('tourText').textContent = s.body;
+    document.getElementById('tourProgress').textContent = (cur+1) + ' von ' + STEPS.length;
+    document.getElementById('tourPrev').disabled = (cur === 0);
+    document.getElementById('tourNext').textContent = (cur === STEPS.length-1) ? 'Fertig ✓' : 'Weiter →';
+    focusNode(node.bpmnId);
+  }
+  document.getElementById('tourPrev').onclick = () => showStep(cur-1);
+  document.getElementById('tourNext').onclick = () => { if (cur < STEPS.length-1) showStep(cur+1); else showStep(0); };
+
+  /* ============ Tabs ============ */
+  function switchTab(which) {
+    const tour = which === 'tour';
+    document.getElementById('tabTour').classList.toggle('active', tour);
+    document.getElementById('tabChat').classList.toggle('active', !tour);
+    document.getElementById('paneTour').classList.toggle('active', tour);
+    document.getElementById('paneChat').classList.toggle('active', !tour);
+  }
+  document.getElementById('tabTour').onclick = () => switchTab('tour');
+  document.getElementById('tabChat').onclick = () => switchTab('chat');
+
+  /* ============ Knowledge Assistant (offline, keyword scored) ============ */
+  const STOP = new Set(['der','die','das','und','oder','wie','was','wo','wann','warum','ist','sind','ein','eine','einen','dem','den','des','mit','für','von','im','in','am','an','auf','bei','zu','zur','zum','wird','werden','man','es','sich','auch','noch','nur','aber','wenn','dann','beim','passiert','gibt','welche','welcher','welches','mir','du','ich','sie','er','wieso','genau']);
+  function tokens(s) {
+    return (s.toLowerCase().normalize('NFC').replace(/[^a-zäöüß0-9 ]/g,' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)));
+  }
+  // Build search corpus
+  const CORPUS = [];
+  FAQ.forEach(f => CORPUS.push({ type:'faq', answer:f.a, node:f.node, hay:(f.q+' '+f.keywords.join(' ')+' '+f.a), boost:1.6 }));
+  Object.keys(NODES).forEach(k => { const n=NODES[k]; CORPUS.push({ type:'node', answer:n.desc, node:k, hay:(n.title+' '+n.ref+' '+n.desc), boost:1.0 }); });
+  STEPS.forEach(s => CORPUS.push({ type:'step', answer:s.body, node:s.node, hay:(s.title+' '+s.body+' '+s.cat), boost:0.9 }));
+
+  function answer(query) {
+    const qt = tokens(query);
+    if (!qt.length) return null;
+    let best = null, bestScore = 0;
+    for (const item of CORPUS) {
+      const hay = item.hay.toLowerCase();
+      let score = 0;
+      for (const t of qt) { if (hay.includes(t)) score += (hay.split(t).length-1 > 1 ? 1.4 : 1); }
+      score = score * item.boost;
+      if (score > bestScore) { bestScore = score; best = item; }
+    }
+    if (!best || bestScore < 1) return null;
+    return best;
+  }
+
+  const msgsEl = document.getElementById('msgs');
+  function addMsg(role, text, nodeKey) {
+    const w = document.createElement('div'); w.className = 'msg ' + role;
+    const b = document.createElement('div'); b.className = 'bub'; b.textContent = text; w.appendChild(b);
+    if (nodeKey && NODES[nodeKey] && NODES[nodeKey].bpmnId) {
+      const c = document.createElement('button'); c.className = 'chip-go';
+      c.textContent = '📍 Im Diagramm zeigen: ' + NODES[nodeKey].title;
+      c.onclick = () => { focusNode(NODES[nodeKey].bpmnId); if (window.innerWidth <= 880) document.getElementById('panel').classList.remove('open'); };
+      w.appendChild(c);
+    }
+    msgsEl.appendChild(w); msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+  function ask(query) {
+    addMsg('user', query);
+    const res = answer(query);
+    if (!res) {
+      addMsg('bot', 'Dazu finde ich im hinterlegten Ablauf nichts Passendes. Frag mich z. B. nach dem Spam-Filter, der KI-Klassifizierung, dem Artikel-Matching, dem Status VALIDIERT oder dem Versand. Oder nutze die geführte Tour.');
+    } else {
+      addMsg('bot', res.answer, res.node);
+      if (res.node && NODES[res.node] && NODES[res.node].bpmnId) focusNode(NODES[res.node].bpmnId);
+    }
+  }
+  function send() {
+    const inp = document.getElementById('cin'); const t = inp.value.trim();
+    if (!t) return; inp.value = ''; ask(t);
+  }
+  document.getElementById('csend').onclick = send;
+  document.getElementById('cin').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+  // suggestion chips
+  const sugg = ['Welche Systeme sind angebunden?','Warum entstehen Dubletten?','Was passiert beim Artikel-Matching?','Was bedeutet VALIDIERT?','Wie schnell läuft das?'];
+  const sEl = document.getElementById('suggestions');
+  sugg.forEach(q => { const b=document.createElement('button'); b.textContent=q; b.onclick=()=>{ switchTab('chat'); ask(q); }; sEl.appendChild(b); });
+
+  // greeting
+  addMsg('bot', 'Hallo! Ich erkläre den Auftragsablauf von der eingehenden E-Mail bis zur Versandbestätigung. Tippe eine Frage ein oder wähle einen Vorschlag.');
+
+  /* ============ Mobile toggle ============ */
+  document.getElementById('panelToggle').onclick = () => document.getElementById('panel').classList.toggle('open');
+
+  run();
   </script>
 </body>
 </html>
