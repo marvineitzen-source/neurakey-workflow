@@ -1,44 +1,42 @@
-# 🔄 Neurakey Workflow-Automation
+# 🔄 Neurakey · Auftragsautomatisierung
 
-Interaktiver BPMN 2.0 Viewer für den kompletten Lead-Gen- und Order-Fulfillment-Prozess.
+Interaktiver BPMN-2.0-Viewer mit geführter Tour und Frage-Assistent für den kompletten Lead-Gen- und Order-Fulfillment-Prozess.
 
 ## 🌐 Live
 
 **Viewer:** https://marvineitzen-source.github.io/neurakey-workflow/
 
-Vollständig interaktiv:
-- **Zoom** per Scrollrad oder +/− Buttons
-- **Verschieben** per Drag (Maus gedrückt halten)
-- **Alles anzeigen** per ⤢ Button (Fit-to-Viewport)
-- Volle Auflösung, kein Bild — echtes vektorbasiertes BPMN-Rendering
+### Funktionen
+- **Interaktives Diagramm** — Zoom per Scrollrad/Buttons, Verschieben per Drag, volle Vektor-Auflösung (kein Bild)
+- **Geführte Tour** — 20 erklärte Schritte; jeder Schritt hebt die passende Stelle im Diagramm hervor
+- **Frage-Assistent** — beantwortet Fragen zum Ablauf aus hinterlegtem Wissen und zeigt die zugehörige Stelle im Diagramm (läuft komplett im Browser, kein Server, kein API-Key)
 
 ## 📊 Enthaltene Workflows
 
-- **Email Agent (Anfrage)** — Inbound-Routing, Kategorisierung, Auto-Antwort
+- **Email Agent (Anfrage)** — Inbound-Routing, Spam-Filter, KI-Klassifizierung, Auto-Antwort
 - **Beratung Email Agent** — Beratungs-/Vertriebsanfragen → HubSpot-Deals
-- **Order Automation (Phase 1)** — Bestellungen aus Email/PDF extrahieren
-- **JTL Fulfillment (Phase 2)** — Outbound anlegen, Versand triggern
+- **Phase 1 · Order Automation** — Bestellungen aus E-Mail/PDF extrahieren (OCR + KI), validieren
+- **Phase 2 · JTL Fulfillment** — Outbound anlegen, Bestand prüfen, Versand triggern
 
 ## 🔧 Integrierte Systeme
 
 Outlook · HubSpot · Airtable · JTL FFN · Google Sheets · Telegram · OpenAI (GPT-4o) · Microsoft Graph
 
-## 🛠️ Technik
+## 🗂️ Aufbau
 
-- Statische Single-Page-App
-- [bpmn-js](https://bpmn.io) (NavigatedViewer) zum Rendern
-- BPMN 2.0 XML in `diagram.bpmn`
-- Gehostet auf GitHub Pages
-
-### Lokal testen
-```bash
-python3 -m http.server 8000
-# → http://localhost:8000
-```
+| Datei | Zweck |
+|-------|-------|
+| `index.html` | Viewer-UI (bpmn-js), Tour-Logik, Assistent |
+| `kb.js` | Wissensbasis: Knoten, Tour-Schritte, FAQ |
+| `diagram.bpmn` | Das BPMN-2.0-Diagramm |
+| `favicon.svg` | Neurakey-Icon |
 
 ### Diagramm aktualisieren
-Neue `diagram.bpmn` einspielen und committen — der Viewer lädt sie automatisch.
+Neue `diagram.bpmn` einspielen und committen — der Viewer lädt sie automatisch. Die Knoten-IDs in `kb.js` (`bpmnId`) müssen zum Diagramm passen, damit das Highlighting stimmt.
+
+### Inhalte/Antworten pflegen
+Tour-Texte, Knoten-Beschreibungen und FAQ-Antworten stehen in `kb.js` — dort bearbeiten, committen, fertig.
 
 ---
 
-**© 2026 Neurakey** · marvin.eitzen@neurakey.de
+**© 2026 neurakey** · marvin.eitzen@neurakey.de
